@@ -1,12 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { CloudCheck, Info, KeyRound, Lock, LogOut, Paintbrush, ShieldCheck } from "lucide-react";
+import { ChevronRight, CloudCheck, Info, KeyRound, Lock, LogOut, Paintbrush, ShieldCheck, Sparkles } from "lucide-react";
 import { USE_MOCK, errorMessage } from "../api";
 import { useAuth, useCurrentChild } from "../auth/authContext";
 import PageHeader from "../components/layout/PageHeader";
 import Button from "../components/common/Button";
 import CharacterVersions from "../components/Character/CharacterVersions";
-import StyleCharacterMaker from "../components/Character/StyleCharacterMaker";
 import { isCharacterDrawing } from "../components/Character/characterModes";
 import CharacterAvatar from "../components/common/CharacterAvatar";
 import CharacterPicker from "../components/common/CharacterPicker";
@@ -23,7 +22,6 @@ import {
 } from "../utils/childProfile";
 import { useToast } from "../components/common/toastContext";
 import { useChangePassword, useCreateCharacter, useUpdateChild } from "../hooks/useAccount";
-import { useStyleCharacters } from "../hooks/useStyleCharacters";
 import type { ChildAppearance, ChildGender, ChildProfile } from "../types";
 import { todayString } from "../utils/date";
 
@@ -135,8 +133,7 @@ export default function SettingsPage() {
   const updateAppearance = useUpdateChild(child.id);
   const createCharacter = useCreateCharacter(child.id);
   const appearanceDirty = !sameAppearance(appearance, child.appearance);
-  const styles = useStyleCharacters(child);
-  const drawing = isCharacterDrawing(child) || styles.phase === "making";
+  const drawing = isCharacterDrawing(child);
   const redrawPending = updateAppearance.isPending || createCharacter.isPending;
 
   // 바뀐 생김새를 저장한 뒤 그 모습으로 새로 그린다. 결과는 위 캐릭터 목록에 나타난다.
@@ -230,22 +227,19 @@ export default function SettingsPage() {
           <CharacterVersions child={child} columns={3} deletable />
         </div>
 
-        <div className="mt-8 border-t border-hairline pt-6">
-          <h3 className="text-base font-bold text-brown">다른 사진으로 새 캐릭터 만들기</h3>
-          <p className="mb-4 mt-1 text-sm text-brown/55">
-            사진 한 장으로 세 가지 캐릭터를 함께 그린 뒤 마음에 드는 하나를 고르면 주인공이 바뀌어요. 세 가지 모두 위 보관함에 남아요.
-            올린 사진은 캐릭터를 그린 뒤 바로 지워요.
-          </p>
-          <StyleCharacterMaker
-            child={child}
-            styles={styles}
-            pickLabel="이 캐릭터를 주인공으로"
-            onPicked={() => {
-              toast.show("주인공 캐릭터를 바꿨어요.");
-              styles.reset();
-            }}
-          />
-        </div>
+        <Link
+          to="/characters/new"
+          className="mt-6 flex items-center gap-4 rounded-2xl bg-sand-light p-4 ring-1 ring-sand/40 transition-colors hover:bg-sand/40 sm:p-5"
+        >
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-sand-ink shadow-sm">
+            <Sparkles size={22} aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-bold text-brown">다른 사진으로 새 캐릭터 만들기</span>
+            <span className="mt-0.5 block text-sm text-brown/60">사진 한 장으로 세 가지를 그려 크게 보고 고를 수 있어요. 모두 보관함에 남아요.</span>
+          </span>
+          <ChevronRight size={20} className="shrink-0 text-brown/40" aria-hidden />
+        </Link>
 
         <div className="mt-8 border-t border-hairline pt-6">
           <h3 className="text-base font-bold text-brown">사진 없이 생김새로 그리기</h3>

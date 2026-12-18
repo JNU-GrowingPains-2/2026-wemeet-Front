@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { BookHeart, House, PenLine, Settings, BookPlus } from "lucide-react";
+import { BookHeart, BookPlus, House, PenLine, Settings, Sparkles } from "lucide-react";
 import { useCurrentChild } from "../../auth/authContext";
 import { todayString } from "../../utils/date";
 import CharacterAvatar from "../common/CharacterAvatar";
@@ -9,6 +9,7 @@ const NAV = [
   { to: "/", label: "홈", icon: House, end: true },
   { to: "/storybooks", label: "동화 서재", icon: BookHeart, end: true },
   { to: "/storybooks/new", label: "동화 만들기", icon: BookPlus, end: true },
+  { to: "/characters/new", label: "캐릭터 만들기", icon: Sparkles, end: true },
 ];
 
 // 로그인하고 아이가 있는 화면의 공통 틀. 넓은 화면은 위쪽 메뉴, 좁은 화면은 아래 탭을 쓴다.

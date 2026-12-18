@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useFileDrop } from "../../hooks/useFileDrop";
 import { Check, ImagePlus, LoaderCircle, RotateCcw, TriangleAlert, X } from "lucide-react";
 import { PHOTO_LIMITS } from "../../api";
 import type { PhotoItem } from "../../hooks/usePhotoUploads";
@@ -45,29 +46,20 @@ function UploadState({ item }: { item: PhotoItem }) {
 export default function EditablePhotos({ items, frame, onAdd, onRemove, onRetry, disabled }: EditablePhotosProps) {
   const input = useRef<HTMLInputElement>(null);
   const [notices, setNotices] = useState<string[]>([]);
-  const [dragging, setDragging] = useState(false);
   const full = items.length >= PHOTO_LIMITS.maxCount;
   const canAdd = !disabled && !full;
 
-  const addFiles = (files: FileList | null) => {
+  const addFiles = (files: FileList | File[] | null) => {
     if (!files || files.length === 0 || !canAdd) return;
     setNotices(onAdd(Array.from(files)));
   };
+  // 사진 영역 어디에 끌어다 놓아도, 붙여 넣어도 더한다.
+  const { dragging, dropProps } = useFileDrop(addFiles, { disabled: !canAdd, paste: true });
 
   const addTile = canAdd && (
     <button
       type="button"
       onClick={() => input.current?.click()}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragging(false);
-        addFiles(e.dataTransfer.files);
-      }}
       className={[
         "flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-center transition-colors",
         items.length === 0 ? "min-h-32 py-4" : "aspect-square",
@@ -79,13 +71,21 @@ export default function EditablePhotos({ items, frame, onAdd, onRemove, onRetry,
       </span>
       <span className="text-sm font-semibold text-brown/80">{items.length === 0 ? "오늘의 사진 넣기" : "사진 더하기"}</span>
       <span className="px-2 text-[11px] leading-tight text-brown/45">
-        {items.length}/{PHOTO_LIMITS.maxCount}장 · 끌어다 놓아도 돼요
+        {items.length}/{PHOTO_LIMITS.maxCount}장 · 끌어다 놓거나 붙여 넣어도 돼요
       </span>
     </button>
   );
 
   return (
-    <div className="my-6">
+    <div
+      {...dropProps}
+      className={["relative my-6 rounded-2xl transition-shadow", dragging ? "ring-2 ring-sand ring-offset-4 ring-offset-paper" : ""].join(" ")}
+    >
+      {dragging && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-sand-light/85 text-sm font-semibold text-brown">
+          여기에 놓으면 사진을 더해요
+        </div>
+      )}
       <input
         ref={input}
         type="file"
