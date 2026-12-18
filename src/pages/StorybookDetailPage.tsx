@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AudioLines, BookOpen, Check, CopyPlus, PenLine, RotateCcw, Trash2 } from "lucide-react";
-import { USE_MOCK, errorMessage, isApiError } from "../api";
+import { USE_MOCK, errorMessage, isApiError, api } from "../api";
 import { useCurrentChild } from "../auth/authContext";
 import Button from "../components/common/Button";
 import ConfirmDialog from "../components/common/ConfirmDialog";
@@ -13,6 +13,7 @@ import { useDiaries } from "../hooks/useDiaries";
 import {
   useDeleteStorybook,
   useMakeNarration,
+  useMakeDotoReply,
   useMarkStorybookRead,
   useRetryStorybook,
   useSavePageAnswer,
@@ -226,6 +227,11 @@ export default function StorybookDetailPage() {
   const markRead = useMarkStorybookRead(id ?? "");
   const { mutateAsync: saveAnswer } = savePageAnswer;
   const { mutate: countRead } = markRead;
+  const { mutateAsync: makeDotoReply } = useMakeDotoReply(id ?? "");
+  const handleTranscribe = useCallback(
+    async (pageNo: number, audio: Blob) => (await api.transcribeAnswer(id ?? "", pageNo, audio)).text,
+    [id],
+  );
   const handleSaveAnswer = useCallback(
     (pageNo: number, answer: string) => saveAnswer({ pageNo, answer }),
     [saveAnswer],
@@ -349,6 +355,8 @@ export default function StorybookDetailPage() {
               }}
               guide
               onSaveAnswer={handleSaveAnswer}
+              onTranscribe={handleTranscribe}
+              onDotoReply={makeDotoReply}
               onFinish={handleFinish}
             />
             <ReadingTools book={b} />

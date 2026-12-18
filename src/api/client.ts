@@ -81,12 +81,14 @@ interface RequestOptions {
   body?: unknown;
   query?: Record<string, string | undefined>;
   auth?: boolean;
+  // JSON 대신 파일을 본문 그대로 보낸다(녹음 등). body 와 함께 쓰지 않는다.
+  raw?: Blob;
 }
 
 export async function request<T>(
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
-  { body, query, auth = true }: RequestOptions = {},
+  { body, query, auth = true, raw }: RequestOptions = {},
 ): Promise<T> {
   const url = new URL(`${BASE_URL}/api${path}`, window.location.origin);
   for (const [key, value] of Object.entries(query ?? {})) {
@@ -94,7 +96,8 @@ export async function request<T>(
   }
 
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (raw) headers["Content-Type"] = raw.type || "application/octet-stream";
+  else if (body !== undefined) headers["Content-Type"] = "application/json";
   const token = getToken();
   if (auth && token) headers.Authorization = `Bearer ${token}`;
 
@@ -103,7 +106,7 @@ export async function request<T>(
     response = await fetch(url, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(toSnake(body)),
+      body: raw ?? (body === undefined ? undefined : JSON.stringify(toSnake(body))),
     });
   } catch {
     throw new ApiError(0, "NETWORK_ERROR", "인터넷 연결을 확인해 주세요.");

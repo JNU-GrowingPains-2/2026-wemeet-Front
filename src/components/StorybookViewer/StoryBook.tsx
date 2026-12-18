@@ -28,6 +28,10 @@ export interface StoryBookData {
 interface StoryBookProps {
   book: StoryBookData;
   onSaveAnswer?: (pageNo: number, answer: string) => Promise<unknown>;
+  // 아이가 말로 한 대답을 글로 받아쓴다.
+  onTranscribe?: (pageNo: number, audio: Blob) => Promise<string>;
+  // 저장된 대답에 도토가 건넬 한마디를 만든다. 끝나면 book.pages 에 dotoReply 가 채워져 내려온다.
+  onDotoReply?: (pageNo: number) => Promise<unknown>;
   // 뒤표지까지 처음 다 읽었을 때 한 번 부른다.
   onFinish?: () => void;
   // 책이 차지할 수 있는 최대 높이(px). 없으면 화면 높이에 맞춘다.
@@ -309,7 +313,7 @@ function useBookSize(wrapper: React.RefObject<HTMLDivElement | null>, fullscreen
   return size;
 }
 
-export default function StoryBook({ book, maxHeight, compact = false, guide = false, onSaveAnswer, onFinish }: StoryBookProps) {
+export default function StoryBook({ book, maxHeight, compact = false, guide = false, onSaveAnswer, onTranscribe, onDotoReply, onFinish }: StoryBookProps) {
   const wrapper = useRef<HTMLDivElement>(null);
   const flipper = useRef<PageFlipperHandle>(null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -329,8 +333,8 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
   const [tipAt, setTipAt] = useState<number | null>(null);
   const [quietAt, setQuietAt] = useState<number | null>(null);
   const [settledAt, setSettledAt] = useState<number | null>(null);
-  const [reaction, setReaction] = useState<{ id: number; at: number; answer: string } | null>(null);
-  const [cheeredId, setCheeredId] = useState(0);
+  // failed: 도토의 한마디를 받지 못해 준비해 둔 말로 대신한다.
+  const [reaction, setReaction] = useState<{ id: number; at: number; answer: string; failed?: boolean } | null>(null);
   const finishedRef = useRef(false);
   const leavesCountRef = useRef(0);
   const { width, height } = useBookSize(wrapper, fullscreen, maxHeight);
@@ -522,12 +526,6 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
     const timer = window.setTimeout(() => setSettledAt(flipped), 2200);
     return () => window.clearTimeout(timer);
   }, [flipped]);
-  const reactionId = reaction?.id ?? 0;
-  useEffect(() => {
-    if (!reactionId) return;
-    const timer = window.setTimeout(() => setCheeredId(reactionId), 2600);
-    return () => window.clearTimeout(timer);
-  }, [reactionId]);
 
   const saveAnswer = useMemo(() => {
     if (!onSaveAnswer) return undefined;
@@ -535,11 +533,18 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
       const result = await onSaveAnswer(pageNo, answer);
       const said = answer.trim();
       // 저장이 끝난 뒤에만 도토가 반응한다. 대답을 지운 경우에는 조용히 있는다.
-      setReaction(said ? { id: Date.now(), at: flipped, answer: said } : null);
+      const reactionId = Date.now();
+      setReaction(said ? { id: reactionId, at: flipped, answer: said, failed: !onDotoReply } : null);
       if (said) setQuietAt(null);
+      if (said && onDotoReply) {
+        // 대답은 이미 저장됐다. 도토의 한마디는 기다리지 않고 따로 받는다.
+        void onDotoReply(pageNo).catch(() =>
+          setReaction((now) => (now?.id === reactionId ? { ...now, failed: true } : now)),
+        );
+      }
       return result;
     };
-  }, [onSaveAnswer, flipped]);
+  }, [onSaveAnswer, onDotoReply, flipped]);
 
   const child = nameForms(book.protagonistName);
   const answered = reaction && reaction.at === flipped ? reaction : null;
@@ -552,7 +557,11 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
     if (answered) {
       return [
         { id: `a-${no}`, from: "child", text: answered.answer, label: `${child.의} 대답` },
-        { id: `r-${answered.id}`, from: "doto", text: DOTO_REACTIONS[no % DOTO_REACTIONS.length] },
+        currentPage.dotoReply && currentPage.childAnswer === answered.answer
+          ? { id: `r-${answered.id}`, from: "doto", text: currentPage.dotoReply, audioUrl: currentPage.dotoReplyAudioUrl }
+          : answered.failed
+            ? { id: `r-${answered.id}`, from: "doto", text: DOTO_REACTIONS[no % DOTO_REACTIONS.length] }
+            : { id: `w-${answered.id}`, from: "doto", text: "음, 그렇구나…" },
       ];
     }
     const tipOpen = tipAt === flipped;
@@ -573,7 +582,9 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
       return [question, { id: `t-${no}`, from: "parent", text: `“${currentPage.questionTip}”`, label: "부모님께" }];
     }
     if (currentPage.childAnswer) {
-      return [question, { id: `a-${no}`, from: "child", text: currentPage.childAnswer, label: `${child.의} 대답` }];
+      const said: DotoLine = { id: `a-${no}`, from: "child", text: currentPage.childAnswer, label: `${child.의} 대답` };
+      // 다시 펼쳤을 때는 지난번에 도토가 건넨 말을 소리 없이 보여 준다.
+      return currentPage.dotoReply ? [said, { id: `d-${no}`, from: "doto", text: currentPage.dotoReply }] : [question, said];
     }
     return [question];
   })();
@@ -583,7 +594,10 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
     if (atStart) return "hello";
     if (atEnd) return "bye";
     if (!hasQuestion || turning) return "idle";
-    if (answered) return cheeredId === answered.id ? "idle" : "happy";
+    if (answered) {
+      const replied = answered.failed || (currentPage?.dotoReply && currentPage.childAnswer === answered.answer);
+      return replied ? "happy" : "listen";
+    }
     if (waiting) return "listen";
     if (settledAt !== flipped) return "talk";
     const kind = currentPage?.questionKind;
@@ -722,6 +736,7 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
             guided={guideOn}
             onNext={() => flipper.current?.next()}
             onSaveAnswer={saveAnswer}
+            onTranscribe={onTranscribe}
           />
         </div>
       )}
