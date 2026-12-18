@@ -5,7 +5,7 @@ import { useSelectCharacter } from "../../hooks/useAccount";
 import type { StyleCharacters, StyleStep } from "../../hooks/useStyleCharacters";
 import type { Child, StyleCharacterMode } from "../../types";
 import Button from "../common/Button";
-import { CHARACTER_MODE_LABEL, STYLE_MODES, STYLE_MODE_INFO, isCharacterDrawing } from "./characterModes";
+import { STYLE_MODES, STYLE_MODE_NAME, isCharacterDrawing } from "./characterModes";
 
 interface Props {
   child: Child;
@@ -87,15 +87,10 @@ function PhotoStep({
 
   return (
     <div>
-      <ol className="grid grid-cols-3 gap-2" aria-label="함께 만드는 세 가지 방법">
-        {STYLE_MODES.map((mode) => (
-          <li key={mode} className="rounded-xl bg-paper px-2.5 py-2.5 ring-1 ring-hairline">
-            <span className="inline-block rounded-full bg-brown px-2 py-0.5 text-[11px] font-bold text-white">{STYLE_MODE_INFO[mode].badge}</span>
-            <span className="mt-1.5 block text-[13px] font-bold leading-snug text-sand-ink">{CHARACTER_MODE_LABEL[mode].title}</span>
-            <span className="mt-1 block text-[11px] leading-snug text-brown/55">{STYLE_MODE_INFO[mode].how}</span>
-          </li>
-        ))}
-      </ol>
+      <p className="rounded-xl bg-paper px-4 py-3 text-sm leading-relaxed text-brown ring-1 ring-hairline">
+        <span className="font-bold">세 가지 캐릭터 방식이 있어요.</span> 세 가지를 모두 그려 드릴게요. 그중 마음에 드는 캐릭터를
+        골라 주세요.
+      </p>
 
       <input
         ref={input}
@@ -127,7 +122,7 @@ function PhotoStep({
         >
           <Camera size={28} className="text-sand-ink" aria-hidden />
           <span className="text-[15px] font-bold">아이 사진 1장 올리기</span>
-          <span className="text-xs text-brown/55">이 사진 한 장으로 세 가지 캐릭터를 함께 그려요</span>
+          <span className="text-xs text-brown/55">JPG·PNG·HEIC·WEBP, 10MB까지</span>
         </button>
       )}
       <p className="mt-2.5 text-xs leading-relaxed text-brown/55">
@@ -143,7 +138,7 @@ function PhotoStep({
         />
         <span>
           <span className="font-semibold text-brown">[필수] 아이 사진을 AI로 보내는 데 동의해요.</span> 캐릭터를 그리기 위해 이 사진이
-          하루동화가 빌려 쓰는 해외 GPU 서버(RunPod)로 전송돼요. 방법 ①은 사진에서 읽은 외형 설명 글만 그림 AI(OpenAI, 미국)로
+          하루동화가 빌려 쓰는 해외 GPU 서버(RunPod)로 전송돼요. 그중 한 방식은 사진에서 읽은 외형 설명 글만 그림 AI(OpenAI, 미국)로
           보내요. 사진은 캐릭터를 그린 직후 지우고, 완성된 캐릭터 그림은 동화 삽화를 그릴 때 함께 전송돼요.{" "}
           <a href="/privacy#overseas" target="_blank" rel="noreferrer" className="font-semibold text-ocean-deep underline underline-offset-2">
             자세히 보기
@@ -208,7 +203,7 @@ function MakingStep({
       <div role="status" className="flex items-start gap-3 rounded-xl bg-sand-light px-4 py-3.5 text-sm leading-relaxed text-brown">
         <Clock size={18} className="mt-0.5 shrink-0 text-sand-ink" aria-hidden />
         <p>
-          <span className="font-bold">처음에는 1~3분 걸릴 수 있어요.</span> AI 서버를 깨우는 데 시간이 들어요. 세 방법을 차례로 그리니
+          <span className="font-bold">처음에는 1~3분 걸릴 수 있어요.</span> AI 서버를 깨우는 데 시간이 들어요. 세 캐릭터를 차례로 그리니
           이 화면을 닫지 말고 기다려 주세요. ({doneCount}/3 완성)
         </p>
       </div>
@@ -240,8 +235,7 @@ function MakingStep({
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-bold text-brown/50">{STYLE_MODE_INFO[mode].badge}</p>
-                <p className="text-sm font-bold leading-snug text-brown">{CHARACTER_MODE_LABEL[mode].title}</p>
+                <p className="text-sm font-bold leading-snug text-brown">{STYLE_MODE_NAME[mode]}</p>
                 <p
                   className={[
                     "mt-0.5 flex items-center gap-1 text-xs",
@@ -332,7 +326,7 @@ function PickStep({
               <div key={mode} className="flex flex-col overflow-hidden rounded-2xl bg-paper ring-1 ring-hairline">
                 <div className="flex aspect-[2/3] flex-col items-center justify-center gap-2 px-2 text-center">
                   <TriangleAlert size={22} className="text-error" aria-hidden />
-                  <p className="text-[11px] leading-snug text-brown/70">이 방법은 실패했어요</p>
+                  <p className="text-[11px] leading-snug text-brown/70">그리지 못했어요</p>
                   <Button variant="secondary" size="sm" className="!min-h-8 !gap-1 whitespace-nowrap !px-2 text-xs" onClick={() => onRetry(mode)}>
                     <RotateCcw size={12} aria-hidden />
                     다시 시도
@@ -355,7 +349,7 @@ function PickStep({
                 active ? "ring-[3px] ring-brown shadow-lift" : "ring-1 ring-hairline hover:ring-sand",
               ].join(" ")}
             >
-              <img src={step.imageUrl} alt={`${CHARACTER_MODE_LABEL[mode].title}로 그린 캐릭터`} className="aspect-[2/3] w-full bg-paper object-cover" />
+              <img src={step.imageUrl} alt={STYLE_MODE_NAME[mode]} className="aspect-[2/3] w-full bg-paper object-cover" />
               <ModeCaption mode={mode} />
               {active && (
                 <span className="animate-pop-in absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-brown text-white">
@@ -367,22 +361,9 @@ function PickStep({
         })}
       </div>
 
-      <div className="mt-4 min-h-[68px] rounded-xl bg-sand-light px-4 py-3 text-sm text-brown">
-        {picked ? (
-          <>
-            <p className="font-bold">
-              {STYLE_MODE_INFO[picked].badge} {CHARACTER_MODE_LABEL[picked].title}
-            </p>
-            <p className="mt-0.5 text-brown/65">{CHARACTER_MODE_LABEL[picked].hint}</p>
-          </>
-        ) : (
-          <p className="pt-2.5 text-center text-brown/60">마음에 드는 캐릭터를 눌러 골라 주세요.</p>
-        )}
-      </div>
-
       {failures.length > 0 && (
         <p className="mt-3 text-xs leading-relaxed text-brown/55">
-          {failures.map((mode) => STYLE_MODE_INFO[mode].badge).join(", ")}은 그리지 못했어요. 다시 시도하거나 완성된 캐릭터 중에서 골라 주세요.
+          {failures.map((mode) => STYLE_MODE_NAME[mode]).join(", ")}는 그리지 못했어요. 다시 시도하거나 완성된 캐릭터 중에서 골라 주세요.
         </p>
       )}
       {selectCharacter.isError && (
@@ -392,7 +373,7 @@ function PickStep({
       )}
 
       <Button size="lg" className="mt-5 w-full" disabled={!pickedId} loading={selectCharacter.isPending} onClick={confirm}>
-        {pickedId ? pickLabel : "하나를 골라 주세요"}
+        {pickedId ? pickLabel : "마음에 드는 캐릭터를 골라 주세요"}
       </Button>
       <Button variant="ghost" className="mt-2 w-full" onClick={onStartOver}>
         <Camera size={16} aria-hidden />
@@ -406,8 +387,7 @@ function PickStep({
 function ModeCaption({ mode }: { mode: StyleCharacterMode }) {
   return (
     <span className="block px-2 pb-2.5 pt-1.5">
-      <span className="block text-[11px] font-bold text-brown/50">{STYLE_MODE_INFO[mode].badge}</span>
-      <span className="block text-[12px] font-bold leading-snug text-brown">{CHARACTER_MODE_LABEL[mode].title}</span>
+      <span className="block text-center text-[13px] font-bold text-brown">{STYLE_MODE_NAME[mode]}</span>
     </span>
   );
 }

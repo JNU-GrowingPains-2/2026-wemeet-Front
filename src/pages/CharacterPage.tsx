@@ -13,7 +13,7 @@ import { brandArt } from "../assets/art";
 import { nameForms } from "../utils/korean";
 
 // 가입 직후 주인공 캐릭터를 만드는 화면.
-// 사진 1장 → 세 방법(①②③)으로 그리기 → 하나 골라 주인공으로 정하기. 사진을 원치 않으면 생김새 캐릭터로 시작한다.
+// 사진 1장 → 세 가지 캐릭터 그리기 → 하나 골라 주인공으로 정하기. 사진을 원치 않으면 생김새 캐릭터로 시작한다.
 export default function CharacterPage() {
   const navigate = useNavigate();
   const child = useCurrentChild();
@@ -27,14 +27,14 @@ export default function CharacterPage() {
   const header = {
     photo: {
       title: `${forms.를} 닮은 주인공을 만들어요`,
-      description: "아이 사진 한 장으로 세 가지 방법의 캐릭터를 함께 그려요. 마음에 드는 하나를 고르면 동화의 주인공이 돼요.",
+      description: "아이 사진 한 장으로 동화의 주인공 캐릭터를 그려 드려요.",
     },
     making: {
       title: `${forms.의} 캐릭터를 그리고 있어요`,
-      description: "세 가지 방법으로 차례로 그리고 있어요. 다 그려지면 나란히 보여 드릴게요.",
+      description: "세 가지 캐릭터를 차례로 그리고 있어요. 다 그려지면 나란히 보여 드릴게요.",
     },
     pick: {
-      title: "마음에 드는 캐릭터를 골라 주세요",
+      title: "마음에 드는 캐릭터를 선택해 주세요",
       description: "고른 캐릭터가 앞으로 만드는 모든 동화의 주인공이 돼요.",
     },
   }[styles.phase];

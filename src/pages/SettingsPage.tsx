@@ -231,7 +231,7 @@ export default function SettingsPage() {
         <div className="mt-8 border-t border-hairline pt-6">
           <h3 className="text-base font-bold text-brown">사진 한 장으로 세 가지 캐릭터 만들기</h3>
           <p className="mb-4 mt-1 text-sm text-brown/55">
-            세 가지 방법으로 함께 그린 뒤 마음에 드는 하나를 고르면 주인공이 바뀌어요. 방법마다 가장 최근 캐릭터가 위 목록에 남아요.
+            세 가지 캐릭터를 함께 그린 뒤 마음에 드는 하나를 고르면 주인공이 바뀌어요. 만든 캐릭터는 위 목록에도 남아요.
           </p>
           <StyleCharacterMaker
             child={child}
