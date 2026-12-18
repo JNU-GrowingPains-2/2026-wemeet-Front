@@ -13,6 +13,7 @@ import SignupPage from "./pages/SignupPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import SettingsPage from "./pages/SettingsPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import CharacterCreatePage from "./pages/CharacterCreatePage";
 import CharacterPage from "./pages/CharacterPage";
 import AppShell from "./components/layout/AppShell";
 
@@ -58,6 +59,7 @@ const router = createBrowserRouter([
                   { path: "/storybooks/new", element: <StorybookNewPage /> },
                   { path: "/storybooks/:id", element: <StorybookDetailPage /> },
                   { path: "/settings", element: <SettingsPage /> },
+                  { path: "/characters/new", element: <CharacterCreatePage /> },
                 ],
               },
             ],

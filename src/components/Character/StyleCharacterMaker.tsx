@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { Camera, Check, Clock, ImageOff, LoaderCircle, RotateCcw, Sparkles, TriangleAlert } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Camera, Check, Clock, ImageOff, ImagePlus, LoaderCircle, RotateCcw, Sparkles, TriangleAlert, Upload } from "lucide-react";
 import { PHOTO_LIMITS, errorMessage } from "../../api";
 import { useSelectCharacter } from "../../hooks/useAccount";
+import { useCoarsePointer, useFileDrop } from "../../hooks/useFileDrop";
 import type { StyleCharacters, StyleStep } from "../../hooks/useStyleCharacters";
 import type { Child, StyleCharacterMode } from "../../types";
 import Button from "../common/Button";
@@ -13,10 +14,12 @@ interface Props {
   // 고른 캐릭터를 주인공으로 정한 뒤 부른다.
   onPicked: (characterId: string) => void;
   pickLabel?: string;
+  // 휴대폰에서 고르기 버튼을 화면 아래에 붙여 둘 때, 아래 탭 메뉴가 있으면 그 위로 올린다.
+  bottomNav?: boolean;
 }
 
-// 사진 1장 → 세 방법으로 캐릭터 만들기 → 하나 고르기. 단계는 useStyleCharacters 가 정한다.
-export default function StyleCharacterMaker({ child, styles, onPicked, pickLabel = "이 캐릭터로 정하기" }: Props) {
+// 사진 1장 → 세 방법으로 캐릭터 만들기 → 크게 세 명을 보여 주고 하나 고르기. 단계는 useStyleCharacters 가 정한다.
+export default function StyleCharacterMaker({ child, styles, onPicked, pickLabel = "이 캐릭터로 정하기", bottomNav = false }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
@@ -50,11 +53,14 @@ export default function StyleCharacterMaker({ child, styles, onPicked, pickLabel
       onStartOver={startOver}
       onPicked={onPicked}
       pickLabel={pickLabel}
+      bottomNav={bottomNav}
     />
   );
 }
 
 // ---------- 1. 사진 고르기와 동의 ----------
+
+const ACCEPT = "image/jpeg,image/png,image/heic,image/webp,.heic";
 
 function PhotoStep({
   file,
@@ -67,14 +73,17 @@ function PhotoStep({
   onChoose: (file: File) => void;
   onStart: () => void;
 }) {
-  const input = useRef<HTMLInputElement>(null);
+  const album = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const coarse = useCoarsePointer();
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const pick = (picked: File | undefined) => {
     setError(null);
     if (!picked) return;
-    if (!(PHOTO_LIMITS.contentTypes as readonly string[]).includes(picked.type)) {
+    const heic = /\.heic$/i.test(picked.name);
+    if (!heic && !(PHOTO_LIMITS.contentTypes as readonly string[]).includes(picked.type)) {
       setError("JPG, PNG, HEIC, WEBP 사진만 쓸 수 있어요.");
       return;
     }
@@ -84,57 +93,85 @@ function PhotoStep({
     }
     onChoose(picked);
   };
+  // 사진을 끌어다 놓거나 붙여 넣어도 된다. 여러 장이면 첫 장만 쓴다.
+  const { dragging, dropProps } = useFileDrop((files) => pick(files[0]), { paste: true });
+
+  const fileInput = (ref: typeof album, capture?: "user") => (
+    <input
+      ref={ref}
+      type="file"
+      accept={capture ? "image/*" : ACCEPT}
+      capture={capture}
+      className="sr-only"
+      tabIndex={-1}
+      aria-hidden
+      onChange={(e) => {
+        pick(e.target.files?.[0]);
+        e.target.value = "";
+      }}
+    />
+  );
 
   return (
-    <div>
-      <p className="rounded-xl bg-paper px-4 py-3 text-sm leading-relaxed text-brown ring-1 ring-hairline">
-        <span className="font-bold">세 가지 캐릭터 방식이 있어요.</span> 세 가지를 모두 그려 드릴게요. 그중 마음에 드는 캐릭터를
-        골라 주세요.
-      </p>
+    <div className="mx-auto max-w-xl">
+      {fileInput(album)}
+      {fileInput(camera, "user")}
 
-      <input
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/heic,image/webp,.heic"
-        className="sr-only"
-        aria-label="아이 얼굴 사진 고르기"
-        onChange={(e) => {
-          pick(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-      />
-      {preview ? (
-        <div className="mt-5 flex items-center gap-4 rounded-2xl bg-white p-3 ring-1 ring-hairline">
-          <img src={preview} alt="고른 아이 사진" className="h-24 w-24 shrink-0 rounded-xl object-cover" />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-brown">{file?.name}</p>
-            <Button variant="secondary" size="sm" className="mt-2" onClick={() => input.current?.click()}>
-              <Camera size={15} aria-hidden />
-              다른 사진 고르기
-            </Button>
+      <div
+        {...dropProps}
+        className={[
+          "relative rounded-3xl border-2 border-dashed transition-colors",
+          dragging ? "border-sand bg-sand-light" : preview ? "border-transparent" : "border-sand/60 bg-sand-light/50",
+        ].join(" ")}
+      >
+        {preview ? (
+          <div className="flex flex-col items-center gap-4 rounded-3xl bg-white p-5 ring-1 ring-hairline sm:flex-row">
+            <img src={preview} alt="고른 아이 사진" className="h-40 w-40 shrink-0 rounded-2xl object-cover sm:h-32 sm:w-32" />
+            <div className="min-w-0 text-center sm:text-left">
+              <p className="truncate text-sm font-semibold text-brown">{file?.name}</p>
+              <p className="mt-1 text-xs text-brown/55">{coarse ? "다른 사진으로 바꿀 수 있어요." : "다른 사진을 끌어다 놓아도 바뀌어요."}</p>
+              <Button variant="secondary" size="sm" className="mt-3" onClick={() => album.current?.click()}>
+                <ImagePlus size={15} aria-hidden />
+                다른 사진 고르기
+              </Button>
+            </div>
           </div>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          className="mt-5 flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-sand/60 bg-sand-light/60 px-4 py-8 text-brown transition-colors hover:border-sand hover:bg-sand-light"
-        >
-          <Camera size={28} className="text-sand-ink" aria-hidden />
-          <span className="text-[15px] font-bold">아이 사진 1장 올리기</span>
-          <span className="text-xs text-brown/55">JPG·PNG·HEIC·WEBP, 10MB까지</span>
-        </button>
-      )}
-      <p className="mt-2.5 text-xs leading-relaxed text-brown/55">
-        아이 혼자, 얼굴이 정면으로 또렷하게 나온 사진이 좋아요. 얼굴이 없거나 흐리거나 여러 명이 나온 사진은 그릴 수 없어요.
+        ) : (
+          <div className="flex flex-col items-center gap-3 px-5 py-10 text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-sand-ink shadow-sm">
+              <Upload size={28} aria-hidden />
+            </span>
+            <p className="text-[17px] font-bold text-brown">{dragging ? "여기에 놓아 주세요" : "아이 사진 1장을 올려 주세요"}</p>
+            <p className="text-sm text-brown/55">
+              {coarse ? "바로 찍거나 앨범에서 골라 주세요" : "끌어다 놓거나, 눌러서 고르거나, 붙여 넣어도(⌘/Ctrl+V) 돼요"}
+            </p>
+            <div className="mt-2 flex w-full max-w-sm flex-col gap-2 sm:flex-row">
+              {coarse && (
+                <Button size="lg" className="flex-1" onClick={() => camera.current?.click()}>
+                  <Camera size={18} aria-hidden />
+                  사진 찍기
+                </Button>
+              )}
+              <Button size="lg" variant={coarse ? "secondary" : "primary"} className="flex-1" onClick={() => album.current?.click()}>
+                <ImagePlus size={18} aria-hidden />
+                {coarse ? "앨범에서 고르기" : "사진 고르기"}
+              </Button>
+            </div>
+            <p className="text-xs text-brown/45">JPG·PNG·HEIC·WEBP, 10MB까지</p>
+          </div>
+        )}
+      </div>
+      <p className="mt-3 text-sm leading-relaxed text-brown/60">
+        아이 혼자, <span className="font-semibold text-brown/80">얼굴이 정면으로 크게</span> 나온 사진이 좋아요. 얼굴이 없거나 작거나
+        흐리거나 여러 명이 나온 사진은 그릴 수 없어요.
       </p>
 
-      <label className="mt-5 flex cursor-pointer items-start gap-2.5 rounded-xl bg-canvas p-3.5 text-xs leading-relaxed text-brown/70 ring-1 ring-hairline/70">
+      <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl bg-canvas p-4 text-[13px] leading-relaxed text-brown/70 ring-1 ring-hairline/70">
         <input
           type="checkbox"
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brown)]"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brown)]"
         />
         <span>
           <span className="font-semibold text-brown">[필수] 아이 사진을 AI로 보내는 데 동의해요.</span> 캐릭터를 그리기 위해 이 사진이
@@ -160,13 +197,30 @@ function PhotoStep({
   );
 }
 
-// ---------- 2. 기다리기 ----------
+// ---------- 큰 카드 세 장 (기다리기·고르기 공통) ----------
+
+// 넓은 화면은 세 장을 나란히, 휴대폰은 옆으로 넘기며 한 장씩 크게 본다.
+function CardRow({ children, label }: { children: ReactNode; label?: string }) {
+  return (
+    <div
+      role={label ? "radiogroup" : undefined}
+      aria-label={label}
+      className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+    >
+      {children}
+    </div>
+  );
+}
+
+const CARD = "relative flex w-[78%] shrink-0 snap-center flex-col overflow-hidden rounded-3xl bg-white sm:w-auto";
 
 function elapsedText(startedAt: number | null, now: number) {
   if (!startedAt) return "";
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
   return seconds < 60 ? `${seconds}초` : `${Math.floor(seconds / 60)}분 ${seconds % 60}초`;
 }
+
+// ---------- 2. 기다리기 ----------
 
 function MakingStep({
   child,
@@ -200,56 +254,52 @@ function MakingStep({
 
   return (
     <div>
-      <div role="status" className="flex items-start gap-3 rounded-xl bg-sand-light px-4 py-3.5 text-sm leading-relaxed text-brown">
+      <div role="status" className="mx-auto mb-6 flex max-w-2xl items-start gap-3 rounded-2xl bg-sand-light px-4 py-3.5 text-sm leading-relaxed text-brown">
         <Clock size={18} className="mt-0.5 shrink-0 text-sand-ink" aria-hidden />
         <p>
           <span className="font-bold">처음에는 1~3분 걸릴 수 있어요.</span> AI 서버를 깨우는 데 시간이 들어요. 세 캐릭터를 차례로 그리니
-          이 화면을 닫지 말고 기다려 주세요. ({doneCount}/3 완성)
+          이 화면을 닫지 말고 기다려 주세요. <span className="font-semibold">({doneCount}/3 완성)</span>
         </p>
       </div>
 
-      <ul className="mt-5 flex flex-col gap-3">
+      <CardRow>
         {STYLE_MODES.map((mode) => {
           const step = steps[mode];
+          const busy = step.status === "drawing" || step.status === "sending";
           return (
-            <li
-              key={mode}
-              className={[
-                "flex items-center gap-3.5 rounded-2xl bg-white p-3 ring-1",
-                step.status === "drawing" || step.status === "sending" ? "ring-sand shadow-card" : "ring-hairline",
-              ].join(" ")}
-            >
-              <div className="flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-paper">
+            <div key={mode} className={`${CARD} ${busy ? "ring-2 ring-sand shadow-card" : "ring-1 ring-hairline"}`}>
+              <div className="relative flex aspect-[3/4] items-center justify-center overflow-hidden bg-paper">
                 {step.status === "done" && step.imageUrl ? (
-                  <img src={step.imageUrl} alt="" className="h-full w-full object-cover" />
+                  <img src={step.imageUrl} alt={STYLE_MODE_NAME[mode]} className="animate-pop-in h-full w-full object-contain" />
                 ) : step.status === "failed" ? (
-                  <TriangleAlert size={22} className="text-error" aria-hidden />
-                ) : step.status === "waiting" ? (
-                  preview ? (
-                    <img src={preview} alt="" className="h-full w-full object-cover opacity-30 grayscale" />
-                  ) : (
-                    <Clock size={20} className="text-brown/30" aria-hidden />
-                  )
+                  <TriangleAlert size={36} className="text-error" aria-hidden />
                 ) : (
-                  <LoaderCircle size={24} className="animate-spin text-sand-ink" aria-hidden />
+                  <>
+                    {preview && <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover opacity-15 blur-[2px] grayscale" />}
+                    {busy ? (
+                      <LoaderCircle size={40} className="relative animate-spin text-sand-ink" aria-hidden />
+                    ) : (
+                      <Clock size={32} className="relative text-brown/30" aria-hidden />
+                    )}
+                  </>
                 )}
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold leading-snug text-brown">{STYLE_MODE_NAME[mode]}</p>
+              <div className="px-4 py-3">
+                <p className="text-[15px] font-bold text-brown">{STYLE_MODE_NAME[mode]}</p>
                 <p
                   className={[
-                    "mt-0.5 flex items-center gap-1 text-xs",
+                    "mt-0.5 flex items-center gap-1 text-[13px]",
                     step.status === "failed" ? "text-error" : step.status === "done" ? "text-forest" : "text-brown/55",
                   ].join(" ")}
                 >
-                  {step.status === "done" && <Check size={13} aria-hidden />}
+                  {step.status === "done" && <Check size={14} aria-hidden />}
                   {statusText(step)}
                 </p>
               </div>
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </CardRow>
     </div>
   );
 }
@@ -264,6 +314,7 @@ function PickStep({
   onStartOver,
   onPicked,
   pickLabel,
+  bottomNav,
 }: {
   child: Child;
   steps: Record<StyleCharacterMode, StyleStep>;
@@ -272,6 +323,7 @@ function PickStep({
   onStartOver: () => void;
   onPicked: (characterId: string) => void;
   pickLabel: string;
+  bottomNav: boolean;
 }) {
   const selectCharacter = useSelectCharacter(child.id);
   const [picked, setPicked] = useState<StyleCharacterMode | null>(null);
@@ -293,7 +345,7 @@ function PickStep({
   if (made.length === 0) {
     const messages = [...new Set(failures.map((mode) => steps[mode].message ?? ""))].filter(Boolean);
     return (
-      <div>
+      <div className="mx-auto max-w-xl">
         <div role="alert" className="rounded-2xl bg-error-light px-4 py-4 text-sm leading-relaxed text-brown">
           <p className="flex items-center gap-2 font-bold">
             <ImageOff size={18} className="text-error" aria-hidden />이 사진으로는 캐릭터를 그리지 못했어요
@@ -318,21 +370,21 @@ function PickStep({
 
   return (
     <div>
-      <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="세 가지 캐릭터 중 고르기">
+      <CardRow label="세 가지 캐릭터 중 고르기">
         {STYLE_MODES.map((mode) => {
           const step = steps[mode];
           if (step.status !== "done" || !step.imageUrl) {
             return (
-              <div key={mode} className="flex flex-col overflow-hidden rounded-2xl bg-paper ring-1 ring-hairline">
-                <div className="flex aspect-[2/3] flex-col items-center justify-center gap-2 px-2 text-center">
-                  <TriangleAlert size={22} className="text-error" aria-hidden />
-                  <p className="text-[11px] leading-snug text-brown/70">그리지 못했어요</p>
-                  <Button variant="secondary" size="sm" className="!min-h-8 !gap-1 whitespace-nowrap !px-2 text-xs" onClick={() => onRetry(mode)}>
-                    <RotateCcw size={12} aria-hidden />
+              <div key={mode} className={`${CARD} ring-1 ring-hairline`}>
+                <div className="flex aspect-[3/4] flex-col items-center justify-center gap-3 bg-paper px-4 text-center">
+                  <TriangleAlert size={32} className="text-error" aria-hidden />
+                  <p className="text-sm leading-snug text-brown/70">{step.message ?? "그리지 못했어요"}</p>
+                  <Button variant="secondary" size="sm" onClick={() => onRetry(mode)}>
+                    <RotateCcw size={14} aria-hidden />
                     다시 시도
                   </Button>
                 </div>
-                <ModeCaption mode={mode} />
+                <p className="px-4 py-3 text-center text-[15px] font-bold text-brown">{STYLE_MODE_NAME[mode]}</p>
               </div>
             );
           }
@@ -345,49 +397,56 @@ function PickStep({
               aria-checked={active}
               onClick={() => setPicked(mode)}
               className={[
-                "relative flex flex-col overflow-hidden rounded-2xl bg-white text-left transition-all",
-                active ? "ring-[3px] ring-brown shadow-lift" : "ring-1 ring-hairline hover:ring-sand",
+                CARD,
+                "text-left transition-all",
+                active ? "ring-4 ring-brown shadow-lift sm:-translate-y-1" : "ring-1 ring-hairline hover:ring-sand",
               ].join(" ")}
             >
-              <img src={step.imageUrl} alt={STYLE_MODE_NAME[mode]} className="aspect-[2/3] w-full bg-paper object-cover" />
-              <ModeCaption mode={mode} />
+              <img src={step.imageUrl} alt={STYLE_MODE_NAME[mode]} className="aspect-[3/4] w-full bg-paper object-contain" />
+              <span className="flex items-center justify-center gap-1.5 px-4 py-3 text-[15px] font-bold text-brown">
+                {active && <Check size={16} aria-hidden />}
+                {STYLE_MODE_NAME[mode]}
+              </span>
               {active && (
-                <span className="animate-pop-in absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-brown text-white">
-                  <Check size={14} aria-hidden />
+                <span className="animate-pop-in absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-brown text-white shadow">
+                  <Check size={20} aria-hidden />
                 </span>
               )}
             </button>
           );
         })}
-      </div>
+      </CardRow>
+      <p className="mt-2 text-center text-xs text-brown/45 sm:hidden">옆으로 넘겨서 세 캐릭터를 모두 볼 수 있어요</p>
 
       {failures.length > 0 && (
-        <p className="mt-3 text-xs leading-relaxed text-brown/55">
+        <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-relaxed text-brown/60">
           {failures.map((mode) => STYLE_MODE_NAME[mode]).join(", ")}는 그리지 못했어요. 다시 시도하거나 완성된 캐릭터 중에서 골라 주세요.
         </p>
       )}
       {selectCharacter.isError && (
-        <p role="alert" className="mt-3 rounded-xl bg-error-light px-4 py-3 text-sm text-brown">
+        <p role="alert" className="mx-auto mt-3 max-w-xl rounded-xl bg-error-light px-4 py-3 text-sm text-brown">
           {errorMessage(selectCharacter.error)}
         </p>
       )}
 
-      <Button size="lg" className="mt-5 w-full" disabled={!pickedId} loading={selectCharacter.isPending} onClick={confirm}>
-        {pickedId ? pickLabel : "마음에 드는 캐릭터를 골라 주세요"}
-      </Button>
-      <Button variant="ghost" className="mt-2 w-full" onClick={onStartOver}>
-        <Camera size={16} aria-hidden />
-        다른 사진으로 다시 만들기
-      </Button>
-      <p className="mt-2 text-center text-xs text-brown/45">고른 캐릭터는 나중에 설정에서 언제든 바꿀 수 있어요.</p>
+      {/* 휴대폰에서는 고르기 버튼을 화면 아래에 붙여 둔다(아래 탭 메뉴가 있으면 그 위로) */}
+      <div
+        className={[
+          "sticky z-20 -mx-5 mt-5 bg-gradient-to-t from-canvas via-canvas/95 to-transparent px-5 pb-3 pt-4 sm:static sm:mx-auto sm:max-w-md sm:bg-none sm:p-0",
+          bottomNav ? "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]" : "bottom-[env(safe-area-inset-bottom)]",
+        ].join(" ")}
+      >
+        <Button size="lg" className="w-full" disabled={!pickedId} loading={selectCharacter.isPending} onClick={confirm}>
+          {pickedId ? pickLabel : "마음에 드는 캐릭터를 골라 주세요"}
+        </Button>
+      </div>
+      <div className="mx-auto max-w-md">
+        <Button variant="ghost" className="mt-2 w-full" onClick={onStartOver}>
+          <Camera size={16} aria-hidden />
+          다른 사진으로 다시 만들기
+        </Button>
+        <p className="mt-2 text-center text-xs text-brown/45">고른 캐릭터는 나중에 설정에서 언제든 바꿀 수 있어요.</p>
+      </div>
     </div>
-  );
-}
-
-function ModeCaption({ mode }: { mode: StyleCharacterMode }) {
-  return (
-    <span className="block px-2 pb-2.5 pt-1.5">
-      <span className="block text-center text-[13px] font-bold text-brown">{STYLE_MODE_NAME[mode]}</span>
-    </span>
   );
 }

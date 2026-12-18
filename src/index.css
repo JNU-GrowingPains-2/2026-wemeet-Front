@@ -366,6 +366,10 @@ body {
 /* Shared reading rhythm and keyboard navigation. */
 html { scroll-padding-top: 88px; }
 button, a, input, textarea, select { touch-action: manipulation; }
+/* iPhone 은 16px 보다 작은 입력칸을 누르면 화면을 확대한다. 손가락 기기에서만 16px 이상으로 맞춘다. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select { font-size: max(16px, 1em); }
+}
 :focus-visible { outline: 2px solid var(--color-ocean-deep); outline-offset: 4px; }
 h1, h2, h3 { letter-spacing: -0.025em; }
 ::selection { background: var(--color-sand-soft); }

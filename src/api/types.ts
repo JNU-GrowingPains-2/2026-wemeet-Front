@@ -18,6 +18,9 @@ export interface SignupInput extends Credentials {
 
 export interface AuthResult {
   accessToken: string;
+  // 15분짜리 액세스 토큰을 이어 가는 토큰. 쓸 때마다 서버가 새로 바꾼다.
+  refreshToken?: string | null;
+  expiresIn?: number;
   user: User;
 }
 
