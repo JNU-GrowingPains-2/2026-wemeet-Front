@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, getToken, setToken, type AuthResult } from "../api";
+import { api, getRefreshToken, getToken, setSession, type AuthResult } from "../api";
 import { queryKeys } from "../hooks/queryKeys";
 import { setUnauthorizedHandler } from "../hooks/queryClient";
 import { AuthContext, type AuthContextValue, type AuthStatus } from "./authContext";
@@ -17,7 +17,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const signOut = useCallback(() => {
-    setToken(null);
+    // 서버의 리프레시 토큰도 폐기한다. 실패해도 이 기기에서는 로그아웃한다.
+    const refreshToken = getRefreshToken();
+    if (refreshToken) void api.logout(refreshToken).catch(() => undefined);
+    setSession(null);
     setHasToken(false);
     queryClient.clear();
   }, [queryClient]);
@@ -25,11 +28,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(
     async (result: AuthResult) => {
       queryClient.clear();
-      setToken(result.accessToken);
+      setSession({ accessToken: result.accessToken, refreshToken: result.refreshToken });
       try {
         await queryClient.fetchQuery({ queryKey: queryKeys.me, queryFn: api.getMe });
       } catch (error) {
-        setToken(null);
+        setSession(null);
         throw error;
       }
       setHasToken(true);

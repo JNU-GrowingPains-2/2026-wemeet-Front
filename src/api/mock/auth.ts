@@ -32,7 +32,7 @@ export const mockAuthApi: AuthApi = {
     const user = { id: newId("user"), email, password: input.password, createdAt: nowIso() };
     db.users.push(user);
     saveDb(db);
-    return { accessToken: tokenForUser(user.id), user: publicUser(user) };
+    return { accessToken: tokenForUser(user.id), refreshToken: `mock-refresh.${user.id}`, expiresIn: 900, user: publicUser(user) };
   },
 
   async login(input) {
@@ -42,7 +42,12 @@ export const mockAuthApi: AuthApi = {
     const email = input.email.trim().toLowerCase();
     const user = db.users.find((u) => u.email === email && u.password === input.password);
     if (!user) fail(401, "INVALID_CREDENTIALS", "이메일 또는 비밀번호가 맞지 않아요.");
-    return { accessToken: tokenForUser(user.id), user: publicUser(user) };
+    return { accessToken: tokenForUser(user.id), refreshToken: `mock-refresh.${user.id}`, expiresIn: 900, user: publicUser(user) };
+  },
+
+  // 목업 토큰은 만료되지 않으므로 서버 폐기만 흉내 낸다.
+  async logout() {
+    await simulateNetwork();
   },
 
   async changePassword(input) {
