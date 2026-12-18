@@ -1,6 +1,6 @@
 // 목업 API가 쓰는 localStorage 저장소. 새로고침해도 데이터가 유지된다.
 import { ApiError } from "../client";
-import type { CharacterMode, ChildAppearance, ChildGender, ChildProfile, DiaryDecoration, Weather, StoryMode, StoryReaction } from "../../types";
+import type { CharacterMode, StyleCharacterMode, ChildAppearance, ChildGender, ChildProfile, DiaryDecoration, Weather, StoryMode, StoryReaction } from "../../types";
 
 const DB_KEY = "harudonghwa.mock.db.v2";
 
@@ -22,6 +22,39 @@ export interface MockChild {
   // 목업 얼굴 사진 캐릭터를 만든 시각과 지금 고른 캐릭터 방식
   photoCharacterAt?: string | null;
   selectedMode?: CharacterMode;
+  // 예전 목업 데이터: 얼굴 사진 세 방법으로 완성한 캐릭터, 방법마다 최신 1개. 지금은 characterHistory 를 쓴다.
+  styleCharacters?: Partial<Record<StyleCharacterMode, MockStyleCharacter>>;
+  // 서버처럼 완성한 캐릭터를 모두 남긴다(오래된 것부터). 지운 것은 빠진다.
+  characterHistory?: MockHistoryCharacter[];
+  // 지금 주인공으로 고른 캐릭터 id. 없으면 가장 최근 캐릭터
+  selectedCharacterId?: string | null;
+  // 부모가 지운 기본 캐릭터(생김새·얼굴 사진) id
+  hiddenCharacterIds?: string[];
+  // 그리고 있는 캐릭터. 서버처럼 한 번에 하나만 그린다.
+  characterJob?: MockCharacterJob | null;
+  // 마지막 요청이 실패했을 때의 안내
+  characterFailure?: string | null;
+}
+
+export interface MockStyleCharacter {
+  id: string;
+  imageUrl: string;
+  createdAt: string;
+}
+
+export interface MockHistoryCharacter extends MockStyleCharacter {
+  mode: StyleCharacterMode;
+}
+
+export interface MockCharacterJob {
+  id: string;
+  mode: StyleCharacterMode;
+  createdAt: string;
+  // 이 시각까지는 queued, readyAt 까지는 processing 으로 보인다(ms)
+  startAt: number;
+  readyAt: number;
+  imageUrl: string | null;
+  rejectMessage: string | null;
 }
 
 export interface MockDiary {
@@ -42,6 +75,8 @@ export interface MockPhoto {
   id: string;
   userId: string;
   url: string;
+  // 올린 파일 이름. 목업 캐릭터가 이름으로 거절 사례(noface 등)를 흉내 낸다.
+  name?: string;
 }
 
 export interface MockStorybook {

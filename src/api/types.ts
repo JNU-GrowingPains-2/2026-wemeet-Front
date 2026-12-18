@@ -1,5 +1,5 @@
 // API 함수의 입력 타입 (camelCase). 실제 구현과 목업 구현이 함께 쓴다.
-import type { Child, ChildAppearance, ChildGender, ChildProfile, DiaryDecoration, StoryMode, StoryReaction, User, Weather } from "../types";
+import type { CharacterMode, Child, ChildAppearance, ChildGender, ChildProfile, DiaryDecoration, StoryMode, StoryReaction, User, Weather } from "../types";
 
 export interface PasswordChangeInput {
   currentPassword: string;
@@ -35,8 +35,8 @@ export interface ChildInput {
 }
 
 export interface CharacterInput {
-  mode: "appearance" | "photo";
-  // photo 방식: uploadPhoto 로 올린 얼굴 사진과 AI 전송 동의
+  mode: CharacterMode;
+  // appearance 가 아닌 방식: uploadPhoto 로 올린 얼굴 사진(한 번 쓰면 서버가 지운다)과 AI 전송 동의
   facePhotoId?: string;
   faceConsent?: boolean;
 }

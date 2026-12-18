@@ -29,8 +29,10 @@ export interface ChildAppearance {
 // none: 아직 없음, queued·processing: 그리는 중, ready: 완성, failed: 마지막 시도 실패
 export type CharacterStatus = "none" | "queued" | "processing" | "ready" | "failed";
 
-// appearance: 생김새로 그린 캐릭터, photo: 아이 얼굴 사진과 캐릭터 몸을 합친 캐릭터
-export type CharacterMode = "appearance" | "photo";
+// appearance: 생김새로 그린 캐릭터, photo: 아이 얼굴 사진과 캐릭터 몸을 합친 캐릭터(예전 방식)
+// vlm·facestyle·flux: 얼굴 사진 한 장으로 팀 모델이 그리는 세 방법 (방법 ①②③)
+export type CharacterMode = "appearance" | "photo" | "vlm" | "facestyle" | "flux";
+export type StyleCharacterMode = "vlm" | "facestyle" | "flux";
 
 export interface CharacterVersion {
   id: string;
@@ -47,6 +49,8 @@ export interface Child {
   profile: ChildProfile | null;
   appearance: ChildAppearance | null;
   characterStatus: CharacterStatus;
+  // 마지막 요청이 failed 일 때 서버가 남긴 안내(얼굴 없음·흐림 등). 아직 서버가 내려 주지 않아 없을 수 있다.
+  characterErrorMessage?: string | null;
   // 지금 쓰는 주인공 캐릭터 그림. 없으면 성별 기본 캐릭터를 쓴다.
   characterImageUrl: string | null;
   // 고를 수 있는 캐릭터(방식별 최신 1개씩)와 지금 쓰는 캐릭터

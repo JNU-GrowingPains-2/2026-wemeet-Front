@@ -4,7 +4,7 @@ import type { Child, User } from "../../types";
 import { loadDb, newId, nowIso, saveDb } from "./db";
 import { clone, fail, requireUser, simulateNetwork, tokenForUser } from "./util";
 import { ensureDemoAccount } from "./seed";
-import { toChild } from "./children";
+import { settleCharacterJob, toChild } from "./children";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -62,9 +62,9 @@ export const mockAuthApi: AuthApi = {
     await simulateNetwork();
     const db = loadDb();
     const user = requireUser(db);
-    const children: Child[] = db.children
-      .filter((c) => c.userId === user.id)
-      .map(toChild);
+    const mine = db.children.filter((c) => c.userId === user.id);
+    if (mine.map(settleCharacterJob).some(Boolean)) saveDb(db);
+    const children: Child[] = mine.map(toChild);
     return clone({ user: publicUser(user), children });
   },
 };

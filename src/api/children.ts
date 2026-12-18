@@ -12,6 +12,9 @@ export const childrenApi = {
   // 고를 수 있는 캐릭터 중 하나를 앞으로 만드는 동화의 주인공으로 정한다.
   selectCharacter: (childId: string, characterId: string) =>
     request<Child>("POST", `/children/${childId}/character/${characterId}/select`),
+  // 고를 수 있는 캐릭터 목록에서 하나를 지운다(그림 파일도 지운다). 주인공이던 것을 지우면 남은 것 중 가장 최근 것이 주인공이 된다.
+  deleteCharacter: (childId: string, characterId: string) =>
+    request<Child>("DELETE", `/children/${childId}/character/${characterId}`),
 };
 
 export type ChildrenApi = typeof childrenApi;
