@@ -223,15 +223,18 @@ export default function SettingsPage() {
 
       <section id="character" className="mt-5 scroll-mt-20 rounded-xl bg-white p-5 ring-1 ring-hairline sm:p-7">
         <h2 className="text-lg font-bold text-brown">주인공 캐릭터</h2>
-        <p className="mt-1 text-sm text-brown/55">눌러서 고른 캐릭터가 앞으로 만드는 동화의 주인공이 돼요. 이미 만든 동화는 그대로예요.</p>
+        <p className="mt-1 text-sm text-brown/55">
+          지금까지 만든 캐릭터가 모두 여기 남아요. 눌러서 고른 캐릭터가 앞으로 만드는 동화의 주인공이 되고, 이미 만든 동화는 그대로예요.
+        </p>
         <div className="mt-5">
-          <CharacterVersions child={child} columns={3} />
+          <CharacterVersions child={child} columns={3} deletable />
         </div>
 
         <div className="mt-8 border-t border-hairline pt-6">
-          <h3 className="text-base font-bold text-brown">사진 한 장으로 세 가지 캐릭터 만들기</h3>
+          <h3 className="text-base font-bold text-brown">다른 사진으로 새 캐릭터 만들기</h3>
           <p className="mb-4 mt-1 text-sm text-brown/55">
-            세 가지 캐릭터를 함께 그린 뒤 마음에 드는 하나를 고르면 주인공이 바뀌어요. 만든 캐릭터는 위 목록에도 남아요.
+            사진 한 장으로 세 가지 캐릭터를 함께 그린 뒤 마음에 드는 하나를 고르면 주인공이 바뀌어요. 세 가지 모두 위 보관함에 남아요.
+            올린 사진은 캐릭터를 그린 뒤 바로 지워요.
           </p>
           <StyleCharacterMaker
             child={child}
@@ -267,7 +270,7 @@ export default function SettingsPage() {
           </Button>
         </div>
 
-        <p className="mt-3 text-center text-xs text-brown/45">캐릭터는 하루에 5번까지 새로 만들 수 있어요.</p>
+        <p className="mt-3 text-center text-xs text-brown/45">캐릭터는 하루에 15장(사진 세 가지 묶음 다섯 번)까지 새로 만들 수 있어요.</p>
       </section>
 
       <section className="mt-5 rounded-xl bg-white p-5 ring-1 ring-hairline sm:p-7">

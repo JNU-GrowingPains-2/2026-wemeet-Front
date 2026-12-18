@@ -22,8 +22,14 @@ export interface MockChild {
   // 목업 얼굴 사진 캐릭터를 만든 시각과 지금 고른 캐릭터 방식
   photoCharacterAt?: string | null;
   selectedMode?: CharacterMode;
-  // 얼굴 사진 세 방법(vlm·facestyle·flux)으로 완성한 캐릭터. 방법마다 최신 1개
+  // 예전 목업 데이터: 얼굴 사진 세 방법으로 완성한 캐릭터, 방법마다 최신 1개. 지금은 characterHistory 를 쓴다.
   styleCharacters?: Partial<Record<StyleCharacterMode, MockStyleCharacter>>;
+  // 서버처럼 완성한 캐릭터를 모두 남긴다(오래된 것부터). 지운 것은 빠진다.
+  characterHistory?: MockHistoryCharacter[];
+  // 지금 주인공으로 고른 캐릭터 id. 없으면 가장 최근 캐릭터
+  selectedCharacterId?: string | null;
+  // 부모가 지운 기본 캐릭터(생김새·얼굴 사진) id
+  hiddenCharacterIds?: string[];
   // 그리고 있는 캐릭터. 서버처럼 한 번에 하나만 그린다.
   characterJob?: MockCharacterJob | null;
   // 마지막 요청이 실패했을 때의 안내
@@ -34,6 +40,10 @@ export interface MockStyleCharacter {
   id: string;
   imageUrl: string;
   createdAt: string;
+}
+
+export interface MockHistoryCharacter extends MockStyleCharacter {
+  mode: StyleCharacterMode;
 }
 
 export interface MockCharacterJob {

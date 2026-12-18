@@ -11,18 +11,28 @@ const isStyleMode = (mode: string): mode is StyleCharacterMode => (STYLE_MODES a
 // 얼굴 사진 캐릭터는 실제로 그리지 않고 기본 캐릭터의 얼굴 그림으로 대신한다.
 // 세 방법(vlm·facestyle·flux)은 기본 캐릭터에 방법마다 다른 배경·색감을 입힌 그림으로 대신하고, 몇 초 걸려 완성된다.
 export const toChild = (child: MockChild): Child => {
-  const { id, name, birthDate, gender, profile, appearance, photoCharacterAt, selectedMode } = child;
-  const characters: CharacterVersion[] = gender
+  const { id, name, birthDate, gender, profile, appearance, photoCharacterAt } = child;
+  const hidden = new Set(child.hiddenCharacterIds ?? []);
+  const base: CharacterVersion[] = gender
     ? [{ id: `mock-${gender}`, mode: "appearance", imageUrl: characterArt[gender].full, createdAt: new Date(0).toISOString() }]
     : [];
   if (gender && photoCharacterAt) {
-    characters.push({ id: `mock-${gender}-photo`, mode: "photo", imageUrl: characterArt[gender].portrait, createdAt: photoCharacterAt });
+    base.push({ id: `mock-${gender}-photo`, mode: "photo", imageUrl: characterArt[gender].portrait, createdAt: photoCharacterAt });
   }
+  // 서버처럼 완성한 캐릭터 전부를 최근 것부터 내려 준다. 예전 목업 데이터(방법마다 1개)도 함께 보여 준다.
+  const history = [...(child.characterHistory ?? [])];
   for (const mode of STYLE_MODES) {
-    const made = child.styleCharacters?.[mode];
-    if (made) characters.push({ id: made.id, mode, imageUrl: made.imageUrl, createdAt: made.createdAt });
+    const legacy = child.styleCharacters?.[mode];
+    if (legacy && !history.some((c) => c.id === legacy.id)) history.push({ ...legacy, mode });
   }
-  const selected = characters.find((c) => c.mode === (selectedMode ?? "appearance")) ?? characters[0] ?? null;
+  const characters: CharacterVersion[] = [
+    ...base,
+    ...history.map((c) => ({ id: c.id, mode: c.mode, imageUrl: c.imageUrl, createdAt: c.createdAt })),
+  ]
+    .filter((c) => !hidden.has(c.id))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const chosen = child.selectedCharacterId ?? legacySelectedId(child, characters);
+  const selected = characters.find((c) => c.id === chosen) ?? characters[0] ?? null;
   return {
     id,
     name,
@@ -38,6 +48,12 @@ export const toChild = (child: MockChild): Child => {
     selectedCharacterId: selected?.id ?? null,
   };
 };
+
+// 예전 목업 데이터는 고른 캐릭터를 방식(mode)으로 기억했다.
+function legacySelectedId(child: MockChild, characters: CharacterVersion[]): string | null {
+  if (!child.selectedMode) return null;
+  return characters.find((c) => c.mode === child.selectedMode)?.id ?? null;
+}
 
 function characterStatus(child: MockChild): CharacterStatus {
   if (!child.gender) return "none";
@@ -56,9 +72,12 @@ export function settleCharacterJob(child: MockChild): boolean {
     return true;
   }
   child.characterFailure = null;
-  child.styleCharacters = { ...child.styleCharacters, [job.mode]: { id: job.id, imageUrl: job.imageUrl, createdAt: job.createdAt } };
+  child.characterHistory = [
+    ...(child.characterHistory ?? []),
+    { id: job.id, mode: job.mode, imageUrl: job.imageUrl, createdAt: job.createdAt },
+  ];
   // 서버처럼 새로 완성된 캐릭터를 바로 주인공으로 고른다.
-  child.selectedMode = job.mode;
+  child.selectedCharacterId = job.id;
   return true;
 }
 
@@ -181,7 +200,25 @@ export const mockChildrenApi: ChildrenApi = {
     settleCharacterJob(child);
     const version = toChild(child).characters.find((c) => c.id === characterId);
     if (!version) fail(404, "CHARACTER_NOT_FOUND", "고른 캐릭터를 찾지 못했어요.");
-    child.selectedMode = version.mode;
+    child.selectedCharacterId = version.id;
+    saveDb(db);
+    return toChild(child);
+  },
+
+  // 서버처럼 목록에서 빼고, 주인공이던 것을 지우면 남은 것 중 가장 최근 것이 주인공이 된다.
+  async deleteCharacter(childId, characterId) {
+    await simulateNetwork();
+    const db = loadDb();
+    const child = requireChild(childId, db);
+    settleCharacterJob(child);
+    const current = toChild(child);
+    if (!current.characters.some((c) => c.id === characterId)) {
+      fail(404, "CHARACTER_NOT_FOUND", "그 캐릭터를 찾을 수 없어요.");
+    }
+    if (current.selectedCharacterId === characterId) child.selectedCharacterId = null;
+    child.selectedMode = undefined;
+    child.characterHistory = (child.characterHistory ?? []).filter((c) => c.id !== characterId);
+    child.hiddenCharacterIds = [...(child.hiddenCharacterIds ?? []), characterId];
     saveDb(db);
     return toChild(child);
   },
@@ -224,7 +261,9 @@ export const mockChildrenApi: ChildrenApi = {
     // 생김새·예전 얼굴 사진 방식은 바로 완성되고, 서버처럼 새로 만든 캐릭터를 바로 주인공으로 고른다.
     if (mode === "photo") child.photoCharacterAt = new Date().toISOString();
     child.characterFailure = null;
-    child.selectedMode = mode;
+    const madeId = `mock-${child.gender}${mode === "photo" ? "-photo" : ""}`;
+    child.hiddenCharacterIds = (child.hiddenCharacterIds ?? []).filter((id) => id !== madeId);
+    child.selectedCharacterId = madeId;
     saveDb(db);
     return toChild(child);
   },

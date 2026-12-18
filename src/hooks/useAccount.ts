@@ -51,6 +51,14 @@ export function useSelectCharacter(childId: string) {
   });
 }
 
+export function useDeleteCharacter(childId: string) {
+  const replaceChild = useReplaceChild();
+  return useMutation({
+    mutationFn: (characterId: string) => api.deleteCharacter(childId, characterId),
+    onSuccess: replaceChild,
+  });
+}
+
 export function useCreateCharacter(childId: string) {
   const queryClient = useQueryClient();
   return useMutation({

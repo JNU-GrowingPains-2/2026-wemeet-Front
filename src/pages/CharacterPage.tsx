@@ -79,7 +79,7 @@ export default function CharacterPage() {
               생김새 고치기
             </Link>
           </div>
-          <p className="mt-3 text-center text-xs text-brown/45">캐릭터는 하루에 5번까지 새로 만들 수 있어요.</p>
+          <p className="mt-3 text-center text-xs text-brown/45">캐릭터는 하루에 15장(사진 세 가지 묶음 다섯 번)까지 새로 만들 수 있어요.</p>
         </section>
       )}
     </AuthLayout>
