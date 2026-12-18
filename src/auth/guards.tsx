@@ -36,12 +36,13 @@ export function RequireChild() {
 }
 
 // 아이 프로필이 없을 때만 들어올 수 있다 (온보딩).
-// 온보딩을 마치면 아이가 생기므로, 첫 캐릭터를 그리는 중이면 캐릭터 화면으로 보낸다.
+// 온보딩을 마치면 아이가 생기므로, 아직 사진으로 만든 캐릭터가 없으면 캐릭터 화면(사진 1장 → 세 가지 캐릭터)으로 보낸다.
 export function RequireNoChild() {
   const { child } = useAuth();
   if (child) {
     const drawing = child.characterStatus === "queued" || child.characterStatus === "processing";
-    return <Navigate to={drawing ? "/character" : "/"} replace />;
+    const onlyAppearance = child.characters.every((c) => c.mode === "appearance");
+    return <Navigate to={drawing || onlyAppearance ? "/character" : "/"} replace />;
   }
   return <Outlet />;
 }

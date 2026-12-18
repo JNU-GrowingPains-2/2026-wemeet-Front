@@ -5,8 +5,9 @@ import { USE_MOCK, errorMessage } from "../api";
 import { useAuth, useCurrentChild } from "../auth/authContext";
 import PageHeader from "../components/layout/PageHeader";
 import Button from "../components/common/Button";
-import CharacterVersions, { isCharacterDrawing } from "../components/Character/CharacterVersions";
-import PhotoCharacterForm from "../components/Character/PhotoCharacterForm";
+import CharacterVersions from "../components/Character/CharacterVersions";
+import StyleCharacterMaker from "../components/Character/StyleCharacterMaker";
+import { isCharacterDrawing } from "../components/Character/characterModes";
 import CharacterAvatar from "../components/common/CharacterAvatar";
 import CharacterPicker from "../components/common/CharacterPicker";
 import TextField from "../components/common/TextField";
@@ -22,6 +23,7 @@ import {
 } from "../utils/childProfile";
 import { useToast } from "../components/common/toastContext";
 import { useChangePassword, useCreateCharacter, useUpdateChild } from "../hooks/useAccount";
+import { useStyleCharacters } from "../hooks/useStyleCharacters";
 import type { ChildAppearance, ChildGender, ChildProfile } from "../types";
 import { todayString } from "../utils/date";
 
@@ -133,7 +135,8 @@ export default function SettingsPage() {
   const updateAppearance = useUpdateChild(child.id);
   const createCharacter = useCreateCharacter(child.id);
   const appearanceDirty = !sameAppearance(appearance, child.appearance);
-  const drawing = isCharacterDrawing(child);
+  const styles = useStyleCharacters(child);
+  const drawing = isCharacterDrawing(child) || styles.phase === "making";
   const redrawPending = updateAppearance.isPending || createCharacter.isPending;
 
   // 바뀐 생김새를 저장한 뒤 그 모습으로 새로 그린다. 결과는 위 캐릭터 목록에 나타난다.
@@ -226,7 +229,23 @@ export default function SettingsPage() {
         </div>
 
         <div className="mt-8 border-t border-hairline pt-6">
-          <h3 className="text-base font-bold text-brown">생김새로 새로 그리기</h3>
+          <h3 className="text-base font-bold text-brown">사진 한 장으로 세 가지 캐릭터 만들기</h3>
+          <p className="mb-4 mt-1 text-sm text-brown/55">
+            세 가지 방법으로 함께 그린 뒤 마음에 드는 하나를 고르면 주인공이 바뀌어요. 방법마다 가장 최근 캐릭터가 위 목록에 남아요.
+          </p>
+          <StyleCharacterMaker
+            child={child}
+            styles={styles}
+            pickLabel="이 캐릭터를 주인공으로"
+            onPicked={() => {
+              toast.show("주인공 캐릭터를 바꿨어요.");
+              styles.reset();
+            }}
+          />
+        </div>
+
+        <div className="mt-8 border-t border-hairline pt-6">
+          <h3 className="text-base font-bold text-brown">사진 없이 생김새로 그리기</h3>
           <p className="mt-1 text-sm text-brown/55">생김새를 고치고 새로 그리면 고를 수 있는 캐릭터에 추가돼요.</p>
           <div className="mt-5">
             <AppearanceFields value={appearance} onChange={setAppearance} />
@@ -248,10 +267,6 @@ export default function SettingsPage() {
           </Button>
         </div>
 
-        <div className="mt-8 border-t border-hairline pt-6">
-          <h3 className="mb-3 text-base font-bold text-brown">얼굴 사진으로 새로 만들기</h3>
-          <PhotoCharacterForm child={child} />
-        </div>
         <p className="mt-3 text-center text-xs text-brown/45">캐릭터는 하루에 5번까지 새로 만들 수 있어요.</p>
       </section>
 

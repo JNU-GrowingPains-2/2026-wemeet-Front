@@ -4,15 +4,8 @@ import { api, errorMessage } from "../../api";
 import { characterArt } from "../../assets/art";
 import { queryKeys } from "../../hooks/queryKeys";
 import { useSelectCharacter } from "../../hooks/useAccount";
-import type { CharacterMode, Child } from "../../types";
-
-export const CHARACTER_MODE_LABEL: Record<CharacterMode, { title: string; hint: string }> = {
-  appearance: { title: "생김새로 그린 캐릭터", hint: "알려 주신 나이와 생김새로 그렸어요" },
-  photo: { title: "얼굴 사진 캐릭터", hint: "아이 얼굴에 그림책 몸을 입혔어요" },
-};
-
-export const isCharacterDrawing = (child: Child) =>
-  child.characterStatus === "queued" || child.characterStatus === "processing";
+import type { Child } from "../../types";
+import { CHARACTER_MODE_LABEL, isCharacterDrawing } from "./characterModes";
 
 // 지금까지 그린 캐릭터를 보여 주고, 눌러서 주인공을 고른다. 그리는 동안에는 3초마다 상태를 다시 본다.
 export default function CharacterVersions({ child, columns = 2 }: { child: Child; columns?: 2 | 3 }) {
@@ -73,13 +66,13 @@ export default function CharacterVersions({ child, columns = 2 }: { child: Child
       {drawing && (
         <p role="status" className="mt-4 flex items-center gap-2 rounded-xl bg-sand-light px-4 py-3 text-sm text-brown">
           <LoaderCircle size={18} className="animate-spin" aria-hidden />
-          새 캐릭터를 그리고 있어요. 30초쯤 걸리고, 그동안은 지금 캐릭터를 써요.
+          새 캐릭터를 그리고 있어요. 그동안은 지금 캐릭터를 써요.
         </p>
       )}
       {child.characterStatus === "failed" && (
         <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-error-light px-4 py-3 text-sm text-brown">
           <TriangleAlert size={18} className="shrink-0 text-error" aria-hidden />
-          마지막 캐릭터를 그리지 못했어요. 다시 만들어 주세요.
+          {child.characterErrorMessage ?? "마지막 캐릭터를 그리지 못했어요. 다시 만들어 주세요."}
         </p>
       )}
       {selectCharacter.isError && (

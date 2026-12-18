@@ -46,7 +46,7 @@ export const mockUploadsApi: UploadsApi = {
     const url = await toCompactDataUrl(file);
     const db = loadDb();
     const photoId = newId("photo");
-    db.photos.push({ id: photoId, userId: user.id, url });
+    db.photos.push({ id: photoId, userId: user.id, url, name: file.name });
     saveDb(db);
     return { photoId };
   },

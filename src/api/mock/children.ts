@@ -1,17 +1,26 @@
 import type { ChildrenApi } from "../children";
-import type { CharacterVersion, Child, ChildAppearance, ChildProfile } from "../../types";
+import type { CharacterStatus, CharacterVersion, Child, ChildAppearance, ChildGender, ChildProfile, StyleCharacterMode } from "../../types";
 import { characterArt } from "../../assets/art";
 import { loadDb, newId, saveDb, type MockChild } from "./db";
 import { fail, requireChild, requireUser, simulateNetwork } from "./util";
 
+const STYLE_MODES: StyleCharacterMode[] = ["vlm", "facestyle", "flux"];
+const isStyleMode = (mode: string): mode is StyleCharacterMode => (STYLE_MODES as string[]).includes(mode);
+
 // 목업에서는 캐릭터를 새로 그리지 않고, 고른 성별의 기본 캐릭터를 완성된 캐릭터로 보여 준다.
 // 얼굴 사진 캐릭터는 실제로 그리지 않고 기본 캐릭터의 얼굴 그림으로 대신한다.
-export const toChild = ({ id, name, birthDate, gender, profile, appearance, photoCharacterAt, selectedMode }: MockChild): Child => {
+// 세 방법(vlm·facestyle·flux)은 기본 캐릭터에 방법마다 다른 배경·색감을 입힌 그림으로 대신하고, 몇 초 걸려 완성된다.
+export const toChild = (child: MockChild): Child => {
+  const { id, name, birthDate, gender, profile, appearance, photoCharacterAt, selectedMode } = child;
   const characters: CharacterVersion[] = gender
     ? [{ id: `mock-${gender}`, mode: "appearance", imageUrl: characterArt[gender].full, createdAt: new Date(0).toISOString() }]
     : [];
   if (gender && photoCharacterAt) {
     characters.push({ id: `mock-${gender}-photo`, mode: "photo", imageUrl: characterArt[gender].portrait, createdAt: photoCharacterAt });
+  }
+  for (const mode of STYLE_MODES) {
+    const made = child.styleCharacters?.[mode];
+    if (made) characters.push({ id: made.id, mode, imageUrl: made.imageUrl, createdAt: made.createdAt });
   }
   const selected = characters.find((c) => c.mode === (selectedMode ?? "appearance")) ?? characters[0] ?? null;
   return {
@@ -21,13 +30,80 @@ export const toChild = ({ id, name, birthDate, gender, profile, appearance, phot
     gender: gender ?? null,
     profile: profile ?? null,
     appearance: appearance ?? null,
-    characterStatus: gender ? "ready" : "none",
+    characterStatus: characterStatus(child),
+    characterErrorMessage: child.characterJob ? null : (child.characterFailure ?? null),
     // 기본 캐릭터는 프로필 사진(portrait)이 따로 있어서, 생김새 캐릭터일 때는 아이별 그림 자리를 비워 둔다.
-    characterImageUrl: selected?.mode === "photo" ? selected.imageUrl : null,
+    characterImageUrl: selected && selected.mode !== "appearance" ? selected.imageUrl : null,
     characters,
     selectedCharacterId: selected?.id ?? null,
   };
 };
+
+function characterStatus(child: MockChild): CharacterStatus {
+  if (!child.gender) return "none";
+  const job = child.characterJob;
+  if (job) return Date.now() < job.startAt ? "queued" : "processing";
+  return child.characterFailure ? "failed" : "ready";
+}
+
+// 다 그릴 시간이 지난 캐릭터를 완성(또는 거절)으로 바꾼다. 바뀌었으면 true.
+export function settleCharacterJob(child: MockChild): boolean {
+  const job = child.characterJob;
+  if (!job || Date.now() < job.readyAt) return false;
+  child.characterJob = null;
+  if (job.rejectMessage || !job.imageUrl) {
+    child.characterFailure = job.rejectMessage ?? "캐릭터를 그리지 못했어요. 다시 만들어 주세요.";
+    return true;
+  }
+  child.characterFailure = null;
+  child.styleCharacters = { ...child.styleCharacters, [job.mode]: { id: job.id, imageUrl: job.imageUrl, createdAt: job.createdAt } };
+  // 서버처럼 새로 완성된 캐릭터를 바로 주인공으로 고른다.
+  child.selectedMode = job.mode;
+  return true;
+}
+
+// 파일 이름으로 서버의 사진 거절을 흉내 낸다. partial 이 들어 있으면 방법 ③만 실패한다.
+function mockRejection(fileName: string, mode: StyleCharacterMode): string | null {
+  const name = fileName.toLowerCase();
+  if (/noface|얼굴없음/.test(name)) return "사진에서 얼굴을 찾지 못했어요. 아이 얼굴이 잘 보이는 사진으로 다시 올려 주세요.";
+  if (/blur|흐림/.test(name)) return "사진이 흐려서 얼굴을 알아보기 어려워요. 더 선명한 사진으로 다시 올려 주세요.";
+  if (/group|여러명/.test(name)) return "사진에 여러 사람이 있어요. 아이 한 명만 나온 사진으로 다시 올려 주세요.";
+  if (/partial/.test(name) && mode === "flux") return "캐릭터를 그리지 못했어요. 다시 만들어 주세요.";
+  return null;
+}
+
+const STYLE_LOOK: Record<StyleCharacterMode, { background: string; filter: string; delayMs: number }> = {
+  vlm: { background: "#e3f0f7", filter: "saturate(1.05)", delayMs: 4500 },
+  facestyle: { background: "#f6e2d6", filter: "saturate(1.35) contrast(1.05)", delayMs: 3500 },
+  flux: { background: "#e6efd9", filter: "sepia(0.25) saturate(1.2) hue-rotate(-8deg)", delayMs: 5500 },
+};
+
+// 기본 캐릭터 그림에 방법마다 다른 배경과 색감을 입힌 JPEG를 만든다.
+async function drawMockCharacter(gender: ChildGender, mode: StyleCharacterMode): Promise<string> {
+  const look = STYLE_LOOK[mode];
+  try {
+    const image = new Image();
+    image.src = characterArt[gender].full;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 400;
+    canvas.height = 600;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("no canvas");
+    ctx.fillStyle = look.background;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const scale = Math.min((canvas.width * 0.9) / image.width, (canvas.height * 0.9) / image.height);
+    const w = image.width * scale;
+    const h = image.height * scale;
+    // 흰 배경이 방법별 배경색에 묻히도록 곱하기로 겹친다.
+    ctx.globalCompositeOperation = "multiply";
+    ctx.filter = look.filter;
+    ctx.drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    return canvas.toDataURL("image/jpeg", 0.8);
+  } catch {
+    return characterArt[gender].full;
+  }
+}
 
 function cleanAppearance(appearance: ChildAppearance | null | undefined): ChildAppearance | null {
   if (!appearance) return null;
@@ -102,6 +178,7 @@ export const mockChildrenApi: ChildrenApi = {
     await simulateNetwork();
     const db = loadDb();
     const child = requireChild(childId, db);
+    settleCharacterJob(child);
     const version = toChild(child).characters.find((c) => c.id === characterId);
     if (!version) fail(404, "CHARACTER_NOT_FOUND", "고른 캐릭터를 찾지 못했어요.");
     child.selectedMode = version.mode;
@@ -113,13 +190,40 @@ export const mockChildrenApi: ChildrenApi = {
     await simulateNetwork();
     const db = loadDb();
     const child = requireChild(childId, db);
+    settleCharacterJob(child);
     if (!child.gender) fail(400, "GENDER_REQUIRED", "주인공 모습(여자아이·남자아이)을 먼저 골라 주세요.");
-    if (input?.mode === "photo" && !input.faceConsent) {
+    const mode = input?.mode ?? "appearance";
+    if (mode !== "appearance" && !input?.faceConsent) {
       fail(400, "FACE_CONSENT_REQUIRED", "얼굴 사진을 AI로 보내는 데 동의해 주셔야 만들 수 있어요.");
     }
-    // 서버처럼 새로 만든 캐릭터를 바로 주인공으로 고른다.
-    const mode = input?.mode ?? "appearance";
+    // 서버처럼 그리는 중이면 새 요청을 받지 않는다.
+    if (child.characterJob) fail(409, "CHARACTER_IN_PROGRESS", "캐릭터를 그리고 있어요. 조금만 기다려 주세요.");
+
+    if (isStyleMode(mode)) {
+      // 얼굴 사진은 한 번만 쓸 수 있다(서버는 쓰고 나면 지운다).
+      const user = requireUser(db);
+      const photoIndex = db.photos.findIndex((p) => p.id === input?.facePhotoId && p.userId === user.id);
+      if (photoIndex < 0) fail(400, "PHOTO_NOT_FOUND", "얼굴 사진을 다시 올려 주세요.");
+      const [photo] = db.photos.splice(photoIndex, 1);
+      const rejectMessage = mockRejection(photo.name ?? "", mode);
+      const now = Date.now();
+      child.characterFailure = null;
+      child.characterJob = {
+        id: newId(`character-${mode}`),
+        mode,
+        createdAt: new Date(now).toISOString(),
+        startAt: now + 1200,
+        readyAt: now + 1200 + STYLE_LOOK[mode].delayMs,
+        imageUrl: rejectMessage ? null : await drawMockCharacter(child.gender, mode),
+        rejectMessage,
+      };
+      saveDb(db);
+      return toChild(child);
+    }
+
+    // 생김새·예전 얼굴 사진 방식은 바로 완성되고, 서버처럼 새로 만든 캐릭터를 바로 주인공으로 고른다.
     if (mode === "photo") child.photoCharacterAt = new Date().toISOString();
+    child.characterFailure = null;
     child.selectedMode = mode;
     saveDb(db);
     return toChild(child);
