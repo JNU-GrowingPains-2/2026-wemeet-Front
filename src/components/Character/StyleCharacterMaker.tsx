@@ -186,7 +186,7 @@ function MakingStep({
   const statusText = (step: StyleStep) => {
     switch (step.status) {
       case "waiting":
-        return otherDrawing ? "먼저 그리던 캐릭터가 끝나면 시작해요" : "차례를 기다려요";
+        return otherDrawing ? "먼저 그리던 캐릭터가 끝나면 시작해요" : "곧 시작해요";
       case "sending":
         return "사진을 보내고 있어요";
       case "drawing":
@@ -203,7 +203,7 @@ function MakingStep({
       <div role="status" className="flex items-start gap-3 rounded-xl bg-sand-light px-4 py-3.5 text-sm leading-relaxed text-brown">
         <Clock size={18} className="mt-0.5 shrink-0 text-sand-ink" aria-hidden />
         <p>
-          <span className="font-bold">처음에는 1~3분 걸릴 수 있어요.</span> AI 서버를 깨우는 데 시간이 들어요. 세 캐릭터를 차례로 그리니
+          <span className="font-bold">처음에는 1~3분 걸릴 수 있어요.</span> AI 서버를 깨우는 데 시간이 들어요. 세 캐릭터를 함께 그리니
           이 화면을 닫지 말고 기다려 주세요. ({doneCount}/3 완성)
         </p>
       </div>
@@ -281,7 +281,7 @@ function PickStep({
 
   const confirm = () => {
     if (!pickedId) return;
-    // 서버는 마지막으로 완성된 캐릭터를 자동으로 고르므로, 부모가 고른 것으로 다시 정한다.
+    // 서버는 세 후보 중 하나를 주인공으로 바꾸지 않으므로(주인공이 없을 때만 정한다), 부모가 고른 것으로 정한다.
     if (pickedId === child.selectedCharacterId) {
       onPicked(pickedId);
       return;

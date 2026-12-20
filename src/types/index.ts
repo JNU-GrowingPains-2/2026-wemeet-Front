@@ -41,6 +41,17 @@ export interface CharacterVersion {
   createdAt: string;
 }
 
+// 방법마다 가장 최근 캐릭터 요청. 세 방법을 함께 그릴 때 방법별 진행·실패를 본다(서버 character_jobs).
+export interface CharacterJob {
+  // 완성되면 같은 id 의 캐릭터가 characters 에 생긴다
+  id: string;
+  mode: CharacterMode;
+  status: Exclude<CharacterStatus, "none">;
+  // failed 일 때 서버가 남긴 안내(얼굴 없음·흐림 등)
+  errorMessage: string | null;
+  createdAt: string;
+}
+
 export interface Child {
   id: string;
   name: string;
@@ -48,14 +59,17 @@ export interface Child {
   gender: ChildGender | null;
   profile: ChildProfile | null;
   appearance: ChildAppearance | null;
+  // 하나라도 그리는 중이면 queued·processing, 아니면 가장 최근 요청의 상태
   characterStatus: CharacterStatus;
-  // 마지막 요청이 failed 일 때 서버가 남긴 안내(얼굴 없음·흐림 등). 아직 서버가 내려 주지 않아 없을 수 있다.
+  // 그리는 것이 없고 마지막 요청이 failed 일 때 서버가 남긴 안내(얼굴 없음·흐림 등)
   characterErrorMessage?: string | null;
   // 지금 쓰는 주인공 캐릭터 그림. 없으면 성별 기본 캐릭터를 쓴다.
   characterImageUrl: string | null;
   // 고를 수 있는 캐릭터(방식별 최신 1개씩)와 지금 쓰는 캐릭터
   characters: CharacterVersion[];
   selectedCharacterId: string | null;
+  // 방법마다 가장 최근 요청, 최근 것부터. 예전 서버는 내려 주지 않는다.
+  characterJobs?: CharacterJob[];
 }
 
 export interface DiaryPhoto {
