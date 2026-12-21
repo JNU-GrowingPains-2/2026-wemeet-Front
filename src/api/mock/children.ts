@@ -1,7 +1,7 @@
 import type { ChildrenApi } from "../children";
-import type { CharacterStatus, CharacterVersion, Child, ChildAppearance, ChildGender, ChildProfile, StyleCharacterMode } from "../../types";
+import type { CharacterJob, CharacterStatus, CharacterVersion, Child, ChildAppearance, ChildGender, ChildProfile, StyleCharacterMode } from "../../types";
 import { characterArt } from "../../assets/art";
-import { loadDb, newId, saveDb, type MockChild } from "./db";
+import { loadDb, newId, saveDb, type MockCharacterJob, type MockChild } from "./db";
 import { fail, requireChild, requireUser, simulateNetwork } from "./util";
 
 const STYLE_MODES: StyleCharacterMode[] = ["vlm", "facestyle", "flux"];
@@ -9,7 +9,8 @@ const isStyleMode = (mode: string): mode is StyleCharacterMode => (STYLE_MODES a
 
 // 목업에서는 캐릭터를 새로 그리지 않고, 고른 성별의 기본 캐릭터를 완성된 캐릭터로 보여 준다.
 // 얼굴 사진 캐릭터는 실제로 그리지 않고 기본 캐릭터의 얼굴 그림으로 대신한다.
-// 세 방법(vlm·facestyle·flux)은 기본 캐릭터에 방법마다 다른 배경·색감을 입힌 그림으로 대신하고, 몇 초 걸려 완성된다.
+// 세 방법(vlm·facestyle·flux)은 기본 캐릭터에 방법마다 다른 배경·색감을 입힌 그림으로 대신하고, 서버처럼 함께 그려
+// 몇 초 걸려 완성된다.
 export const toChild = (child: MockChild): Child => {
   const { id, name, birthDate, gender, profile, appearance, photoCharacterAt } = child;
   const hidden = new Set(child.hiddenCharacterIds ?? []);
@@ -33,6 +34,8 @@ export const toChild = (child: MockChild): Child => {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const chosen = child.selectedCharacterId ?? legacySelectedId(child, characters);
   const selected = characters.find((c) => c.id === chosen) ?? characters[0] ?? null;
+  const characterJobs = jobList(child);
+  const status = characterStatus(child, characterJobs);
   return {
     id,
     name,
@@ -40,14 +43,40 @@ export const toChild = (child: MockChild): Child => {
     gender: gender ?? null,
     profile: profile ?? null,
     appearance: appearance ?? null,
-    characterStatus: characterStatus(child),
-    characterErrorMessage: child.characterJob ? null : (child.characterFailure ?? null),
+    characterStatus: status,
+    characterErrorMessage: status === "failed" ? (characterJobs[0]?.errorMessage ?? child.characterFailure ?? null) : null,
     // 기본 캐릭터는 프로필 사진(portrait)이 따로 있어서, 생김새 캐릭터일 때는 아이별 그림 자리를 비워 둔다.
     characterImageUrl: selected && selected.mode !== "appearance" ? selected.imageUrl : null,
     characters,
     selectedCharacterId: selected?.id ?? null,
+    characterJobs,
   };
 };
+
+// 그리는 중인 작업. 예전 목업 데이터(한 번에 하나)도 함께 읽는다.
+const activeJobs = (child: MockChild): MockCharacterJob[] => [
+  ...(child.characterJobs ?? []),
+  ...(child.characterJob ? [child.characterJob] : []),
+];
+
+// 서버 character_jobs 처럼 방법마다 가장 최근 요청, 최근 것부터.
+function jobList(child: MockChild): CharacterJob[] {
+  const now = Date.now();
+  const active = activeJobs(child);
+  const drawing: CharacterJob[] = active.map((job) => ({
+    id: job.id,
+    mode: job.mode,
+    status: now < job.startAt ? "queued" : "processing",
+    errorMessage: null,
+    createdAt: job.createdAt,
+  }));
+  const finished = (child.characterJobLog ?? []).filter((log) => !active.some((job) => job.mode === log.mode));
+  return [...drawing, ...finished].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+function recordJob(child: MockChild, entry: CharacterJob) {
+  child.characterJobLog = [...(child.characterJobLog ?? []).filter((log) => log.mode !== entry.mode), entry];
+}
 
 // 예전 목업 데이터는 고른 캐릭터를 방식(mode)으로 기억했다.
 function legacySelectedId(child: MockChild, characters: CharacterVersion[]): string | null {
@@ -55,29 +84,37 @@ function legacySelectedId(child: MockChild, characters: CharacterVersion[]): str
   return characters.find((c) => c.mode === child.selectedMode)?.id ?? null;
 }
 
-function characterStatus(child: MockChild): CharacterStatus {
+// 서버처럼 하나라도 그리는 중이면 그리는 중, 아니면 가장 최근 요청의 상태.
+function characterStatus(child: MockChild, jobs: CharacterJob[]): CharacterStatus {
   if (!child.gender) return "none";
-  const job = child.characterJob;
-  if (job) return Date.now() < job.startAt ? "queued" : "processing";
+  const drawing = jobs.filter((job) => job.status === "queued" || job.status === "processing");
+  if (drawing.length) return drawing.some((job) => job.status === "processing") ? "processing" : "queued";
+  if (jobs.length) return jobs[0].status;
   return child.characterFailure ? "failed" : "ready";
 }
 
 // 다 그릴 시간이 지난 캐릭터를 완성(또는 거절)으로 바꾼다. 바뀌었으면 true.
-export function settleCharacterJob(child: MockChild): boolean {
-  const job = child.characterJob;
-  if (!job || Date.now() < job.readyAt) return false;
+export function settleCharacterJobs(child: MockChild): boolean {
+  const now = Date.now();
+  const jobs = activeJobs(child);
+  const finished = jobs.filter((job) => now >= job.readyAt).sort((a, b) => a.readyAt - b.readyAt);
+  if (!finished.length && !child.characterJob) return false;
   child.characterJob = null;
-  if (job.rejectMessage || !job.imageUrl) {
-    child.characterFailure = job.rejectMessage ?? "캐릭터를 그리지 못했어요. 다시 만들어 주세요.";
-    return true;
+  child.characterJobs = jobs.filter((job) => now < job.readyAt);
+  for (const job of finished) {
+    const entry = { id: job.id, mode: job.mode, createdAt: job.createdAt };
+    if (job.rejectMessage || !job.imageUrl) {
+      const message = job.rejectMessage ?? "캐릭터를 그리지 못했어요. 다시 만들어 주세요.";
+      recordJob(child, { ...entry, status: "failed", errorMessage: message });
+      continue;
+    }
+    // 세 방법은 부모가 고를 후보라서, 서버처럼 이미 주인공이 있으면 바꾸지 않는다.
+    const shown = toChild(child).selectedCharacterId;
+    child.characterHistory = [...(child.characterHistory ?? []), { ...entry, imageUrl: job.imageUrl }];
+    recordJob(child, { ...entry, status: "ready", errorMessage: null });
+    child.selectedCharacterId = shown ?? job.id;
   }
   child.characterFailure = null;
-  child.characterHistory = [
-    ...(child.characterHistory ?? []),
-    { id: job.id, mode: job.mode, imageUrl: job.imageUrl, createdAt: job.createdAt },
-  ];
-  // 서버처럼 새로 완성된 캐릭터를 바로 주인공으로 고른다.
-  child.selectedCharacterId = job.id;
   return true;
 }
 
@@ -197,7 +234,7 @@ export const mockChildrenApi: ChildrenApi = {
     await simulateNetwork();
     const db = loadDb();
     const child = requireChild(childId, db);
-    settleCharacterJob(child);
+    settleCharacterJobs(child);
     const version = toChild(child).characters.find((c) => c.id === characterId);
     if (!version) fail(404, "CHARACTER_NOT_FOUND", "고른 캐릭터를 찾지 못했어요.");
     child.selectedCharacterId = version.id;
@@ -210,7 +247,7 @@ export const mockChildrenApi: ChildrenApi = {
     await simulateNetwork();
     const db = loadDb();
     const child = requireChild(childId, db);
-    settleCharacterJob(child);
+    settleCharacterJobs(child);
     const current = toChild(child);
     if (!current.characters.some((c) => c.id === characterId)) {
       fail(404, "CHARACTER_NOT_FOUND", "그 캐릭터를 찾을 수 없어요.");
@@ -225,16 +262,23 @@ export const mockChildrenApi: ChildrenApi = {
 
   async createCharacter(childId, input) {
     await simulateNetwork();
+    const mode = input?.mode ?? "appearance";
+    // 그림은 먼저 만들어 둔다. 세 요청이 함께 와도, 아래의 읽기→고치기→저장이 기다림 없이 이어져 서로 덮어쓰지 않는다.
+    const gender = requireChild(childId).gender;
+    const drawn = isStyleMode(mode) && gender ? await drawMockCharacter(gender, mode) : null;
+
     const db = loadDb();
     const child = requireChild(childId, db);
-    settleCharacterJob(child);
+    settleCharacterJobs(child);
     if (!child.gender) fail(400, "GENDER_REQUIRED", "주인공 모습(여자아이·남자아이)을 먼저 골라 주세요.");
-    const mode = input?.mode ?? "appearance";
     if (mode !== "appearance" && !input?.faceConsent) {
       fail(400, "FACE_CONSENT_REQUIRED", "얼굴 사진을 AI로 보내는 데 동의해 주셔야 만들 수 있어요.");
     }
-    // 서버처럼 그리는 중이면 새 요청을 받지 않는다.
-    if (child.characterJob) fail(409, "CHARACTER_IN_PROGRESS", "캐릭터를 그리고 있어요. 조금만 기다려 주세요.");
+    // 서버처럼 사진 세 방법끼리만 함께 그린다. 같은 방법을 겹치거나 다른 방식과 섞으면 받지 않는다.
+    const busy = activeJobs(child).map((job) => job.mode);
+    if (busy.length && (!isStyleMode(mode) || busy.includes(mode))) {
+      fail(409, "CHARACTER_IN_PROGRESS", "캐릭터를 그리고 있어요. 조금만 기다려 주세요.");
+    }
 
     if (isStyleMode(mode)) {
       // 얼굴 사진은 한 번만 쓸 수 있다(서버는 쓰고 나면 지운다).
@@ -245,15 +289,19 @@ export const mockChildrenApi: ChildrenApi = {
       const rejectMessage = mockRejection(photo.name ?? "", mode);
       const now = Date.now();
       child.characterFailure = null;
-      child.characterJob = {
-        id: newId(`character-${mode}`),
-        mode,
-        createdAt: new Date(now).toISOString(),
-        startAt: now + 1200,
-        readyAt: now + 1200 + STYLE_LOOK[mode].delayMs,
-        imageUrl: rejectMessage ? null : await drawMockCharacter(child.gender, mode),
-        rejectMessage,
-      };
+      child.characterJobs = [
+        ...activeJobs(child),
+        {
+          id: newId(`character-${mode}`),
+          mode,
+          createdAt: new Date(now).toISOString(),
+          startAt: now + 1200,
+          readyAt: now + 1200 + STYLE_LOOK[mode].delayMs,
+          imageUrl: rejectMessage ? null : (drawn ?? characterArt[child.gender].full),
+          rejectMessage,
+        },
+      ];
+      child.characterJob = null;
       saveDb(db);
       return toChild(child);
     }
@@ -262,6 +310,7 @@ export const mockChildrenApi: ChildrenApi = {
     if (mode === "photo") child.photoCharacterAt = new Date().toISOString();
     child.characterFailure = null;
     const madeId = `mock-${child.gender}${mode === "photo" ? "-photo" : ""}`;
+    recordJob(child, { id: madeId, mode, status: "ready", errorMessage: null, createdAt: new Date().toISOString() });
     child.hiddenCharacterIds = (child.hiddenCharacterIds ?? []).filter((id) => id !== madeId);
     child.selectedCharacterId = madeId;
     saveDb(db);

@@ -1,6 +1,6 @@
 // 목업 API가 쓰는 localStorage 저장소. 새로고침해도 데이터가 유지된다.
 import { ApiError } from "../client";
-import type { CharacterMode, StyleCharacterMode, ChildAppearance, ChildGender, ChildProfile, DiaryDecoration, Weather, StoryMode, StoryReaction } from "../../types";
+import type { CharacterJob, CharacterMode, StyleCharacterMode, ChildAppearance, ChildGender, ChildProfile, DiaryDecoration, Weather, StoryMode, StoryReaction } from "../../types";
 
 const DB_KEY = "harudonghwa.mock.db.v2";
 
@@ -30,9 +30,12 @@ export interface MockChild {
   selectedCharacterId?: string | null;
   // 부모가 지운 기본 캐릭터(생김새·얼굴 사진) id
   hiddenCharacterIds?: string[];
-  // 그리고 있는 캐릭터. 서버처럼 한 번에 하나만 그린다.
+  // 그리고 있는 캐릭터. 서버처럼 사진 세 방법은 함께 그리고, 같은 방법은 하나씩만 그린다.
+  characterJobs?: MockCharacterJob[];
+  // 방법마다 가장 최근 요청의 결과(서버 character_jobs). 그리는 중인 것은 characterJobs 에 있다.
+  characterJobLog?: CharacterJob[];
+  // 예전 목업 데이터: 그리던 캐릭터 하나와 마지막 실패 안내. 읽을 때 characterJobs 로 옮긴다.
   characterJob?: MockCharacterJob | null;
-  // 마지막 요청이 실패했을 때의 안내
   characterFailure?: string | null;
 }
 
