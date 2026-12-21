@@ -155,6 +155,28 @@ export default function StorybookNewPage() {
   const art = characterArt[child.gender ?? "girl"];
   const n = nameForms(child.name);
 
+  // 동화 그림은 사진으로 만든 주인공 캐릭터를 따라 그린다. 캐릭터가 없으면 먼저 만들게 한다.
+  if (child.characters.length === 0) {
+    return (
+      <div className="mx-auto max-w-xl px-4 pt-10 sm:px-6 sm:pt-16">
+        <div className="service-panel p-6 text-center sm:p-8">
+          <p className="text-sm font-semibold text-sand-ink">그림동화 만들기</p>
+          <h1 className="mt-2 font-display text-[26px] leading-snug text-brown">먼저 주인공 캐릭터를 만들어 주세요</h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-brown/60">
+            {n.의} 사진 한 장으로 세 가지 캐릭터를 그려요. 고른 캐릭터가 동화의 주인공이 돼요.
+          </p>
+          <Link
+            to="/characters/new"
+            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brown px-5 text-[15px] font-semibold text-white hover:bg-brown/90"
+          >
+            사진으로 캐릭터 만들기
+            <ArrowRight size={17} aria-hidden />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
       <PageHeader

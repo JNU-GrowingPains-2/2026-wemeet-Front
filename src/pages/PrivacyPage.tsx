@@ -49,7 +49,7 @@ export default function PrivacyPage() {
                 </tr>
                 <tr>
                   <td className={cell}>아이 정보 (필수)</td>
-                  <td className={cell}>이름, 동화 속 주인공 모습(여자아이·남자아이)</td>
+                  <td className={cell}>이름, 성별(남·여)</td>
                   <td className={cell}>동화 주인공 설정</td>
                 </tr>
                 <tr>
@@ -64,7 +64,7 @@ export default function PrivacyPage() {
                 </tr>
                 <tr>
                   <td className={cell}>주인공 캐릭터</td>
-                  <td className={cell}>생김새나 얼굴 사진으로 그린 캐릭터 그림</td>
+                  <td className={cell}>얼굴 사진으로 그린 캐릭터 그림</td>
                   <td className={cell}>동화 삽화의 주인공으로 사용</td>
                 </tr>
                 <tr>

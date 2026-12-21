@@ -1,28 +1,19 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, CloudCheck, Info, KeyRound, Lock, LogOut, Paintbrush, ShieldCheck, Sparkles } from "lucide-react";
+import { ChevronRight, CloudCheck, Info, KeyRound, Lock, LogOut, ShieldCheck, Sparkles } from "lucide-react";
 import { USE_MOCK, errorMessage } from "../api";
 import { useAuth, useCurrentChild } from "../auth/authContext";
 import PageHeader from "../components/layout/PageHeader";
 import Button from "../components/common/Button";
 import CharacterVersions from "../components/Character/CharacterVersions";
-import { isCharacterDrawing } from "../components/Character/characterModes";
 import CharacterAvatar from "../components/common/CharacterAvatar";
-import CharacterPicker from "../components/common/CharacterPicker";
+import GenderChoice from "../components/common/GenderChoice";
 import TextField from "../components/common/TextField";
-import AppearanceFields from "../components/Onboarding/AppearanceFields";
 import ChildProfileFields from "../components/Onboarding/ChildProfileFields";
-import {
-  isAppearanceEmpty,
-  isProfileEmpty,
-  sameAppearance,
-  sameProfile,
-  toAppearanceForm,
-  toProfileForm,
-} from "../utils/childProfile";
+import { isProfileEmpty, sameProfile, toProfileForm } from "../utils/childProfile";
 import { useToast } from "../components/common/toastContext";
-import { useChangePassword, useCreateCharacter, useUpdateChild } from "../hooks/useAccount";
-import type { ChildAppearance, ChildGender, ChildProfile } from "../types";
+import { useChangePassword, useUpdateChild } from "../hooks/useAccount";
+import type { ChildGender, ChildProfile } from "../types";
 import { todayString } from "../utils/date";
 
 // 로그인한 상태에서 지금 비밀번호를 확인하고 새 비밀번호로 바꾼다.
@@ -129,26 +120,6 @@ export default function SettingsPage() {
   const updateProfile = useUpdateChild(child.id);
   const profileDirty = !sameProfile(profile, child.profile);
 
-  const [appearance, setAppearance] = useState<ChildAppearance>(toAppearanceForm(child.appearance));
-  const updateAppearance = useUpdateChild(child.id);
-  const createCharacter = useCreateCharacter(child.id);
-  const appearanceDirty = !sameAppearance(appearance, child.appearance);
-  const drawing = isCharacterDrawing(child);
-  const redrawPending = updateAppearance.isPending || createCharacter.isPending;
-
-  // 바뀐 생김새를 저장한 뒤 그 모습으로 새로 그린다. 결과는 위 캐릭터 목록에 나타난다.
-  const redraw = async () => {
-    if (redrawPending) return;
-    try {
-      if (appearanceDirty) {
-        await updateAppearance.mutateAsync({ appearance: isAppearanceEmpty(appearance) ? null : appearance });
-      }
-      await createCharacter.mutateAsync({ mode: "appearance" });
-    } catch {
-      // 오류는 아래에 표시한다.
-    }
-  };
-
   const saveProfile = () => {
     if (!profileDirty || updateProfile.isPending) return;
     updateProfile.mutate(
@@ -179,7 +150,7 @@ export default function SettingsPage() {
           <CharacterAvatar gender={child.gender} imageUrl={child.characterImageUrl} className="h-16 w-16" />
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-bold text-brown">{child.name}</h2>
-            <p className="text-sm text-brown/55">동화 속 주인공 프로필</p>
+            <p className="text-sm text-brown/55">동화 속 아이의 프로필</p>
           </div>
           <a
             href="#character"
@@ -197,7 +168,7 @@ export default function SettingsPage() {
             hint="동화 속에서 불리는 이름이에요."
             error={nameError}
           />
-          <CharacterPicker value={gender} onChange={setGender} />
+          <GenderChoice value={gender} onChange={setGender} />
           <TextField
             label="생일"
             type="date"
@@ -240,29 +211,6 @@ export default function SettingsPage() {
           </span>
           <ChevronRight size={20} className="shrink-0 text-brown/40" aria-hidden />
         </Link>
-
-        <div className="mt-8 border-t border-hairline pt-6">
-          <h3 className="text-base font-bold text-brown">사진 없이 생김새로 그리기</h3>
-          <p className="mt-1 text-sm text-brown/55">생김새를 고치고 새로 그리면 고를 수 있는 캐릭터에 추가돼요.</p>
-          <div className="mt-5">
-            <AppearanceFields value={appearance} onChange={setAppearance} />
-          </div>
-          {(updateAppearance.isError || createCharacter.isError) && (
-            <p role="alert" className="mt-4 text-sm text-error">
-              {errorMessage(updateAppearance.error ?? createCharacter.error)}
-            </p>
-          )}
-          <Button
-            size="lg"
-            className="mt-6 w-full"
-            loading={redrawPending}
-            disabled={drawing || !child.gender}
-            onClick={() => void redraw()}
-          >
-            <Paintbrush size={17} aria-hidden />
-            {drawing ? "그리는 중이에요" : "이 모습으로 새로 그리기"}
-          </Button>
-        </div>
 
         <p className="mt-3 text-center text-xs text-brown/45">캐릭터는 하루에 15장(사진 세 가지 묶음 다섯 번)까지 새로 만들 수 있어요.</p>
       </section>

@@ -86,11 +86,12 @@ function legacySelectedId(child: MockChild, characters: CharacterVersion[]): str
 
 // 서버처럼 하나라도 그리는 중이면 그리는 중, 아니면 가장 최근 요청의 상태.
 function characterStatus(child: MockChild, jobs: CharacterJob[]): CharacterStatus {
-  if (!child.gender) return "none";
   const drawing = jobs.filter((job) => job.status === "queued" || job.status === "processing");
   if (drawing.length) return drawing.some((job) => job.status === "processing") ? "processing" : "queued";
   if (jobs.length) return jobs[0].status;
-  return child.characterFailure ? "failed" : "ready";
+  if (child.characterFailure) return "failed";
+  const made = (child.characterHistory ?? []).length + Object.keys(child.styleCharacters ?? {}).length;
+  return child.gender || made ? "ready" : "none";
 }
 
 // 다 그릴 시간이 지난 캐릭터를 완성(또는 거절)으로 바꾼다. 바뀌었으면 true.
@@ -265,12 +266,13 @@ export const mockChildrenApi: ChildrenApi = {
     const mode = input?.mode ?? "appearance";
     // 그림은 먼저 만들어 둔다. 세 요청이 함께 와도, 아래의 읽기→고치기→저장이 기다림 없이 이어져 서로 덮어쓰지 않는다.
     const gender = requireChild(childId).gender;
-    const drawn = isStyleMode(mode) && gender ? await drawMockCharacter(gender, mode) : null;
+    const drawn = isStyleMode(mode) ? await drawMockCharacter(gender ?? "girl", mode) : null;
 
     const db = loadDb();
     const child = requireChild(childId, db);
     settleCharacterJobs(child);
-    if (!child.gender) fail(400, "GENDER_REQUIRED", "주인공 모습(여자아이·남자아이)을 먼저 골라 주세요.");
+    // 생김새·예전 얼굴 사진 방식만 성별 기본 몸이 필요하다. 사진 세 가지 방식은 사진만 있으면 된다.
+    if (!isStyleMode(mode) && !child.gender) fail(400, "GENDER_REQUIRED", "주인공 모습(여자아이·남자아이)을 먼저 골라 주세요.");
     if (mode !== "appearance" && !input?.faceConsent) {
       fail(400, "FACE_CONSENT_REQUIRED", "얼굴 사진을 AI로 보내는 데 동의해 주셔야 만들 수 있어요.");
     }
@@ -297,7 +299,7 @@ export const mockChildrenApi: ChildrenApi = {
           createdAt: new Date(now).toISOString(),
           startAt: now + 1200,
           readyAt: now + 1200 + STYLE_LOOK[mode].delayMs,
-          imageUrl: rejectMessage ? null : (drawn ?? characterArt[child.gender].full),
+          imageUrl: rejectMessage ? null : (drawn ?? characterArt[child.gender ?? "girl"].full),
           rejectMessage,
         },
       ];
