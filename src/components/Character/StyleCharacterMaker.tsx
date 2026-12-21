@@ -174,9 +174,8 @@ function PhotoStep({
           className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brown)]"
         />
         <span>
-          <span className="font-semibold text-brown">[필수] 아이 사진을 AI로 보내는 데 동의해요.</span> 캐릭터를 그리기 위해 이 사진이
-          하루동화가 빌려 쓰는 해외 GPU 서버(RunPod)로 전송돼요. 그중 한 방식은 사진에서 읽은 외형 설명 글만 그림 AI(OpenAI, 미국)로
-          보내요. 사진은 캐릭터를 그린 직후 지우고, 완성된 캐릭터 그림은 동화 삽화를 그릴 때 함께 전송돼요.{" "}
+          <span className="font-semibold text-brown">[필수] 캐릭터를 그리는 데 아이 사진을 쓰는 것에 동의해요.</span> 사진은 하루동화의
+          캐릭터 AI 모델에서만 처리되고, 외부 AI 서비스로는 보내지 않아요. 학습에 쓰지 않으며, 캐릭터를 그린 직후 바로 삭제돼요.{" "}
           <a href="/privacy#overseas" target="_blank" rel="noreferrer" className="font-semibold text-ocean-deep underline underline-offset-2">
             자세히 보기
           </a>
