@@ -624,8 +624,14 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
         mirrored: dotoPose !== "point",
       };
     }
-    // 할 말이 없을 때는 책 오른쪽 위 모서리에 걸터앉는다.
-    return { layout: "side" as const, x: (spread ? pageWidth * 2 : pageWidth) - dotoSize * (spread ? 0.8 : 1.02), y: -dotoSize * 0.42, bubbleWidth: 0, mirrored: false };
+    // 할 말이 없을 때는 책 오른쪽 아래 모서리 안쪽에 앉는다. 책 위로 삐져나가면 크게 보기에서 화면 위에 잘린다.
+    return {
+      layout: "side" as const,
+      x: (spread ? pageWidth * 2 : pageWidth) - dotoSize * 1.08,
+      y: pageHeight - dotoSize - dotoFloor,
+      bubbleWidth: 0,
+      mirrored: true,
+    };
   })();
 
   const toggleDoto = () => {
