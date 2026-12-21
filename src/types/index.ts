@@ -123,6 +123,9 @@ export interface StorybookPage {
   // 아이 대답을 받아 넓혀 줄 부모의 한마디 예시
   questionTip?: string | null;
   childAnswer?: string | null;
+  // 아이의 대답에 도토가 건넨 한마디와 그 음성. 대답을 저장한 뒤 따로 만든다.
+  dotoReply?: string | null;
+  dotoReplyAudioUrl?: string | null;
   // 읽어 주기 음성(mp3). 만들기 전에는 없다.
   audioUrl?: string | null;
 }

@@ -98,6 +98,7 @@ export interface MockStorybook {
   extraDetails?: string | null;
   // 쪽 번호별 아이 대답과, 다 읽은 뒤 질문의 대답
   pageAnswers?: Record<number, string>;
+  dotoReplies?: Record<number, string>;
   childAnswers?: string[];
   reaction?: StoryReaction | null;
   readCount?: number;

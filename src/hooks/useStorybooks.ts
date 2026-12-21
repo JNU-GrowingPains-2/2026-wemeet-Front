@@ -96,6 +96,10 @@ export function useSavePageAnswer(id: string) {
   );
 }
 
+export function useMakeDotoReply(id: string) {
+  return useStorybookUpdate((pageNo: number) => api.makeDotoReply(id, pageNo));
+}
+
 export function useMakeNarration(id: string) {
   return useStorybookUpdate((voice: string) => api.makeNarration(id, voice));
 }

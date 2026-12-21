@@ -62,6 +62,9 @@ function toStorybook(book: MockStorybook, db: MockDb): Storybook {
         ...page,
         ...pageQuestions[i],
         childAnswer: book.pageAnswers?.[i + 1] ?? null,
+        dotoReply: book.dotoReplies?.[i + 1] ?? null,
+        // 체험 버전은 도토 목소리가 없다.
+        dotoReplyAudioUrl: null,
         // 체험 버전은 음성 파일이 없어서 브라우저 목소리로 읽어 준다.
         audioUrl: null,
       })) ?? [],
@@ -231,7 +234,33 @@ export const mockStorybooksApi: StorybooksApi = {
     const pageAnswers = { ...book.pageAnswers };
     if (answer.trim()) pageAnswers[pageNo] = answer.trim();
     else delete pageAnswers[pageNo];
+    // 대답이 바뀌면 도토의 한마디도 지운다.
+    if (pageAnswers[pageNo] !== book.pageAnswers?.[pageNo]) {
+      const dotoReplies = { ...book.dotoReplies };
+      delete dotoReplies[pageNo];
+      book.dotoReplies = dotoReplies;
+    }
     book.pageAnswers = pageAnswers;
+    saveDb(db);
+    return clone(toStorybook(book, db));
+  },
+
+  async transcribeAnswer(id, pageNo, audio) {
+    await simulateNetwork();
+    requireCompleted(id, loadDb());
+    if (pageNo < 1 || pageNo > 6) fail(404, "PAGE_NOT_FOUND", "쪽을 찾을 수 없어요.");
+    if (!audio.size) fail(400, "INVALID_AUDIO", "녹음이 비어 있어요. 다시 녹음해 주세요.");
+    // 체험 버전은 실제로 받아쓰지 않고 예시 대답을 돌려준다.
+    return { text: "한 칸씩 올라갈 것 같아" };
+  },
+
+  async makeDotoReply(id, pageNo) {
+    await simulateNetwork();
+    const db = loadDb();
+    const book = requireCompleted(id, db);
+    const answer = book.pageAnswers?.[pageNo];
+    if (!answer) fail(409, "NO_CHILD_ANSWER", "아이의 대답을 먼저 저장해 주세요.");
+    book.dotoReplies = { ...book.dotoReplies, [pageNo]: `${answer}, 그렇게 생각했구나! 이야기해 줘서 고마워.` };
     saveDb(db);
     return clone(toStorybook(book, db));
   },
