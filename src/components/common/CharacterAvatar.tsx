@@ -25,8 +25,8 @@ export default function CharacterAvatar({ gender, imageUrl, className = "h-10 w-
         alt=""
         className={
           imageUrl
-            ? // 전신 캐릭터(2:3)에서 얼굴이 있는 위쪽 1/4 지점을 확대해 보여 준다.
-              "h-full w-full origin-[50%_30%] scale-[2.2] object-cover object-top"
+            ? // 사진 캐릭터는 얼굴이 크게 나온 상반신 그림이라, 얼굴 전체가 동그라미에 들어가게 살짝만 키운다.
+              "h-full w-full origin-[50%_35%] scale-[1.25] object-cover object-[50%_30%]"
             : "h-full w-full scale-[1.35] object-cover object-[50%_22%]"
         }
         draggable={false}
