@@ -151,11 +151,11 @@ export default function PrivacyPage() {
         </Section>
 
         <Section id="processors" title="5. 처리 위탁">
-          <p>서비스 운영을 위해 아래 업무를 맡깁니다. 확정되면 업체와 지역을 이 표에 적습니다.</p>
+          <p>서비스 운영을 위해 아래 업무를 맡깁니다.</p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>서버와 데이터베이스 운영: [서버 업체와 지역]</li>
-            <li>사진·삽화 파일 저장: [파일 저장소 업체와 지역]</li>
-            <li>웹 화면 제공: [웹 호스팅 업체]</li>
+            <li>서버와 데이터베이스 운영: Amazon Web Services, Inc. (AWS 서울 리전, 대한민국)</li>
+            <li>사진·삽화·음성 파일 저장과 매일 데이터베이스 백업: Amazon Web Services, Inc. (AWS S3 서울 리전, 대한민국)</li>
+            <li>웹 화면 제공: Vercel Inc. (미국, 화면 파일만 전달하며 접속 기록 외 개인정보는 다루지 않음)</li>
           </ul>
         </Section>
 

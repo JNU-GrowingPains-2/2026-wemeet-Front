@@ -1,10 +1,10 @@
 // 개인정보 처리방침에 들어가는 운영 정보. 정식 운영 전에 실제 값으로 채운다.
 export const PRIVACY_POLICY = {
   serviceName: "하루동화",
-  operator: "[운영 주체 이름]",
-  officerName: "[개인정보 보호책임자 이름]",
-  contactEmail: "[문의 이메일]",
-  effectiveDate: "[시행일]",
+  operator: "성장통",
+  officerName: "성장통 개인정보 담당자",
+  contactEmail: "whdgml9404@gmail.com",
+  effectiveDate: "2026년 12월 24일",
 } as const;
 
 // 동화 생성을 위해 개인정보가 국외로 이전되는 곳. 생성기 구성이 바뀌면 함께 고친다.
