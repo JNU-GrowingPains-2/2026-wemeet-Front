@@ -16,6 +16,6 @@ export interface DotoLine {
   kind?: string | null;
   // 말풍선 안에 붙는 작은 단추(부모 한마디 펼치기 등)
   action?: { label: string; pressed: boolean; onClick: () => void };
-  // 도토 목소리 파일 주소. 아이의 대답에 건네는 한마디에만 있다.
+  // 도토 목소리 파일 주소. 인사·질문·맞장구·대답에 건네는 한마디·마무리에 있다.
   audioUrl?: string | null;
 }

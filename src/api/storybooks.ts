@@ -23,6 +23,8 @@ export const storybooksApi = {
   // 저장된 대답에 도토가 건네는 한마디와 음성을 만든다.
   makeDotoReply: (id: string, pageNo: number) =>
     request<Storybook>("POST", `/storybooks/${id}/pages/${pageNo}/doto-reply`),
+  // 도토의 인사·맞장구·마무리와 쪽마다 질문을 도토 목소리로 만든다. 이미 만든 것은 다시 만들지 않는다.
+  makeDotoVoice: (id: string) => request<Storybook>("POST", `/storybooks/${id}/doto-voice`),
   makeNarration: (id: string, voice: string) =>
     request<Storybook>("POST", `/storybooks/${id}/narration`, { body: { voice } }),
   saveStorybookFeedback: (id: string, input: StorybookFeedbackInput) =>

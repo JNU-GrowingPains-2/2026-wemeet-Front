@@ -100,6 +100,10 @@ export function useMakeDotoReply(id: string) {
   return useStorybookUpdate((pageNo: number) => api.makeDotoReply(id, pageNo));
 }
 
+export function useMakeDotoVoice(id: string) {
+  return useStorybookUpdate(() => api.makeDotoVoice(id));
+}
+
 export function useMakeNarration(id: string) {
   return useStorybookUpdate((voice: string) => api.makeNarration(id, voice));
 }

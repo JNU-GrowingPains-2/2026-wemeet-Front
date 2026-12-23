@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, RotateCcw, Volume2, VolumeX } from "lucide-react";
-import type { StorybookPage } from "../../types";
+import type { DotoVoiceLine, StorybookPage } from "../../types";
 import { nameForms } from "../../utils/korean";
 import { BrandMark } from "../layout/Brand";
 import PageFlipper, { type Leaf, type PageFlipperHandle } from "./PageFlipper";
@@ -23,6 +23,8 @@ export interface StoryBookData {
   letter?: string | null;
   // 쪽마다 음성이 있을 때 읽어 주기 버튼에 붙일 목소리 이름
   voiceLabel?: string | null;
+  // 서버가 만든 도토의 정해진 말과 목소리. 없으면 이 화면의 문구를 소리 없이 보여 준다.
+  dotoLines?: DotoVoiceLine[];
 }
 
 interface StoryBookProps {
@@ -547,11 +549,17 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
   }, [onSaveAnswer, onDotoReply, flipped]);
 
   const child = nameForms(book.protagonistName);
+  const voiced = (id: string, fallback: string) => {
+    const line = book.dotoLines?.find((l) => l.id === id);
+    return { text: line?.text ?? fallback, audioUrl: line?.audioUrl ?? null };
+  };
+  // 소리 내어 읽는 중에는 쪽 글을 다 읽고 멈춘 뒤에 도토가 질문을 말한다. 두 소리가 겹치지 않게 한다.
+  const questionVoice = reading && !waiting ? null : currentPage?.questionAudioUrl ?? null;
   const answered = reaction && reaction.at === flipped ? reaction : null;
   const dotoLines: DotoLine[] = (() => {
     if (!guideOn || turning || quietAt === flipped) return [];
-    if (atStart) return [{ id: "hello", from: "doto", text: `안녕! 나는 책갈피 다람쥐 도토야. ${child.야}, 우리 같이 읽어 볼까?` }];
-    if (atEnd) return [{ id: "bye", from: "doto", text: `끝까지 다 읽었네! ${child.야}, 오늘 이야기 참 좋았어. 다음에 또 만나자.` }];
+    if (atStart) return [{ id: "hello", from: "doto", ...voiced("hello", `안녕! 나는 책갈피 다람쥐 도토야. ${child.야}, 우리 같이 읽어 볼까?`) }];
+    if (atEnd) return [{ id: "bye", from: "doto", ...voiced("bye", `끝까지 다 읽었네! ${child.야}, 오늘 이야기 참 좋았어. 다음에 또 만나자.`) }];
     if (!currentPage?.question) return [];
     const no = currentPage.pageNo;
     if (answered) {
@@ -561,7 +569,7 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
           ? { id: `r-${answered.id}`, from: "doto", text: currentPage.dotoReply, audioUrl: currentPage.dotoReplyAudioUrl }
           : answered.failed
             ? { id: `r-${answered.id}`, from: "doto", text: DOTO_REACTIONS[no % DOTO_REACTIONS.length] }
-            : { id: `w-${answered.id}`, from: "doto", text: "음, 그렇구나…" },
+            : { id: `w-${answered.id}`, from: "doto", text: "음, 그렇구나…", audioUrl: voiced("listen", "").audioUrl },
       ];
     }
     const tipOpen = tipAt === flipped;
@@ -569,6 +577,7 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
       id: `q-${no}`,
       from: "doto",
       text: currentPage.question,
+      audioUrl: questionVoice,
       kind: currentPage.questionKind,
       action: currentPage.questionTip
         ? {

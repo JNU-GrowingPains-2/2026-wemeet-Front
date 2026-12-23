@@ -14,6 +14,7 @@ import {
   useDeleteStorybook,
   useMakeNarration,
   useMakeDotoReply,
+  useMakeDotoVoice,
   useMarkStorybookRead,
   useRetryStorybook,
   useSavePageAnswer,
@@ -228,6 +229,17 @@ export default function StorybookDetailPage() {
   const { mutateAsync: saveAnswer } = savePageAnswer;
   const { mutate: countRead } = markRead;
   const { mutateAsync: makeDotoReply } = useMakeDotoReply(id ?? "");
+  const { mutate: makeDotoVoice } = useMakeDotoVoice(id ?? "");
+  // 완성된 책을 처음 펼칠 때 도토 목소리를 한 번 만든다. 실패해도 말풍선은 그대로 보인다.
+  const needsDotoVoice =
+    book?.status === "completed" &&
+    ((book.dotoLines ?? []).length === 0 || book.pages.some((p) => p.question && !p.questionAudioUrl));
+  const askedDotoVoice = useRef<string | null>(null);
+  useEffect(() => {
+    if (!needsDotoVoice || !book || askedDotoVoice.current === book.id) return;
+    askedDotoVoice.current = book.id;
+    makeDotoVoice();
+  }, [needsDotoVoice, book, makeDotoVoice]);
   const handleTranscribe = useCallback(
     async (pageNo: number, audio: Blob) => (await api.transcribeAnswer(id ?? "", pageNo, audio)).text,
     [id],
@@ -352,6 +364,7 @@ export default function StorybookDetailPage() {
                 lessonTag: b.lessonTag,
                 letter: b.letter,
                 voiceLabel: VOICES.find((v) => v.id === b.narrationVoice)?.label ?? null,
+                dotoLines: b.dotoLines,
               }}
               guide
               onSaveAnswer={handleSaveAnswer}

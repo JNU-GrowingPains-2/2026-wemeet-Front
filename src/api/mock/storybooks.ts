@@ -265,6 +265,14 @@ export const mockStorybooksApi: StorybooksApi = {
     return clone(toStorybook(book, db));
   },
 
+  async makeDotoVoice(id) {
+    await simulateNetwork();
+    const db = loadDb();
+    const book = requireCompleted(id, db);
+    // 체험 버전에는 음성 파일이 없다. 화면은 말풍선만 보여 준다.
+    return clone(toStorybook(book, db));
+  },
+
   async makeNarration(id, voice) {
     await simulateNetwork();
     const db = loadDb();

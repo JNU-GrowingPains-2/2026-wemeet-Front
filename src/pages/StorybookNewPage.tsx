@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Lock, NotebookPen, PenLine, Info, BookPlus, ArrowRight, ArrowLeft, Check, Lightbulb, ImageIcon } from "lucide-react";
+import { Lock, NotebookPen, PenLine, Info, BookPlus, ArrowRight, ArrowLeft, Check, Lightbulb } from "lucide-react";
 import { USE_MOCK, errorMessage } from "../api";
 import { useCurrentChild } from "../auth/authContext";
 import PageHeader from "../components/layout/PageHeader";
@@ -78,7 +78,6 @@ export default function StorybookNewPage() {
   const lessonTag = lessons.join(LESSON_JOINER) || null;
   const [storyMode, setStoryMode] = useState<StoryMode | null>(draft?.storyMode ?? null);
   const [extraDetails, setExtraDetails] = useState("");
-  const [usePhotos, setUsePhotos] = useState(false);
   const [periodEnd, setPeriodEnd] = useState(draft?.periodEnd ?? today);
   const [periodStart, setPeriodStart] = useState(
     draft?.periodStart ?? addDays(today, -(STORY_PERIOD_DEFAULT_DAYS - 1)),
@@ -122,7 +121,6 @@ export default function StorybookNewPage() {
   );
   const entries = periodError ? [] : (diariesQuery.data ?? []);
   const hasEntries = entries.length > 0;
-  const photoCount = entries.reduce((n, entry) => n + entry.photos.length, 0);
   const readinessQuery = useStoryReadiness(periodError || !hasEntries ? undefined : child.id, periodStart, periodEnd);
   const readiness = readinessQuery.data;
   const canSubmit = !periodError && diariesQuery.isSuccess && hasEntries && !createStorybook.isPending;
@@ -146,7 +144,6 @@ export default function StorybookNewPage() {
         lessonTag,
         storyMode,
         extraDetails: extraDetails.trim() || null,
-        usePhotos: usePhotos && photoCount > 0,
       },
       { onSuccess: (summary) => { allowLeave(); navigate(`/storybooks/${summary.id}`, { replace: true }); } },
     );
@@ -364,17 +361,6 @@ export default function StorybookNewPage() {
                             {readiness.hints.map((hint) => <li key={hint}>· {hint}</li>)}
                           </ul>
                         )}
-                        {photoCount > 0 && (
-                          <label className="mt-2 flex cursor-pointer items-start gap-2.5 rounded-lg bg-white p-3 text-sm ring-1 ring-hairline/70">
-                            <input type="checkbox" checked={usePhotos} onChange={(e) => setUsePhotos(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-brown)]" />
-                            <span>
-                              <span className="flex items-center gap-1.5 font-semibold text-brown"><ImageIcon size={15} aria-hidden />기록 사진도 이야기 재료로 쓰기</span>
-                              <span className="mt-0.5 block text-xs leading-relaxed text-brown/55">
-                                사진 {Math.min(photoCount, 4)}장을 작게 줄여 AI에게 보내 장소와 물건만 읽어요. 얼굴과 생김새는 이야기와 그림에 옮기지 않아요.
-                              </span>
-                            </span>
-                          </label>
-                        )}
                       </div>
                     )}
                   </>
@@ -459,9 +445,7 @@ export default function StorybookNewPage() {
               </p>
               <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-brown/50">
                 <Lock size={14} className="mt-0.5 shrink-0" aria-hidden />
-                {usePhotos && photoCount > 0
-                  ? "기록 사진은 장소와 물건을 읽는 데만 쓰고, 그림에는 쓰지 않아요."
-                  : "기록 사진은 쓰지 않고, 기록의 글만 이야기 재료로 써요."}
+                기록 사진은 AI로 보내지 않고, 기록의 글만 이야기 재료로 써요.
               </p>
             </div>
           </div>

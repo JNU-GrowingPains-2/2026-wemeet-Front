@@ -65,8 +65,6 @@ export interface CreateStorybookInput {
   themeTag?: string | null;
   storyMode?: StoryMode | null;
   extraDetails?: string | null;
-  // 기록 사진을 AI로 보내 장소와 사물을 읽어도 된다는 부모 동의
-  usePhotos?: boolean;
 }
 
 // 읽은 뒤 남기는 것. 보낸 항목만 바뀐다.

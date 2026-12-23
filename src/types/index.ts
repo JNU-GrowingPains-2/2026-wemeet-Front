@@ -128,6 +128,15 @@ export interface StorybookPage {
   dotoReplyAudioUrl?: string | null;
   // 읽어 주기 음성(mp3). 만들기 전에는 없다.
   audioUrl?: string | null;
+  // 도토가 이 쪽의 질문을 읽어 주는 음성. 책을 펼칠 때 makeDotoVoice 로 만든다.
+  questionAudioUrl?: string | null;
+}
+
+// 도토가 목소리로 건네는 정해진 말. hello: 표지, listen: 대답을 듣는 중, bye: 마지막 쪽
+export interface DotoVoiceLine {
+  id: "hello" | "listen" | "bye" | string;
+  text: string;
+  audioUrl: string | null;
 }
 
 export type StoryMode = "daily" | "fantasy";
@@ -161,6 +170,8 @@ export interface Storybook extends StorybookSummary {
   reaction?: StoryReaction | null;
   readCount?: number;
   narrationVoice?: string | null;
+  // 도토 목소리를 만들기 전에는 비어 있다. 그때는 화면의 문구를 그대로 쓴다.
+  dotoLines?: DotoVoiceLine[];
 }
 
 export interface StorybookOptions {
