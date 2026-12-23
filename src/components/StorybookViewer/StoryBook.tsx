@@ -556,6 +556,11 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
   // 소리 내어 읽는 중에는 쪽 글을 다 읽고 멈춘 뒤에 도토가 질문을 말한다. 두 소리가 겹치지 않게 한다.
   const questionVoice = reading && !waiting ? null : currentPage?.questionAudioUrl ?? null;
   const answered = reaction && reaction.at === flipped ? reaction : null;
+  // 남겨 둔 아이 목소리가 있으면 대답 말풍선에서 다시 들을 수 있다.
+  const childVoice = currentPage?.childAnswerAudioUrl;
+  const listenAction = childVoice
+    ? { label: "목소리 듣기", pressed: false, onClick: () => void new Audio(childVoice).play().catch(() => undefined) }
+    : undefined;
   const dotoLines: DotoLine[] = (() => {
     if (!guideOn || turning || quietAt === flipped) return [];
     if (atStart) return [{ id: "hello", from: "doto", ...voiced("hello", `안녕! 나는 책갈피 다람쥐 도토야. ${child.야}, 우리 같이 읽어 볼까?`) }];
@@ -564,7 +569,7 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
     const no = currentPage.pageNo;
     if (answered) {
       return [
-        { id: `a-${no}`, from: "child", text: answered.answer, label: `${child.의} 대답` },
+        { id: `a-${no}`, from: "child", text: answered.answer, label: `${child.의} 대답`, action: listenAction },
         currentPage.dotoReply && currentPage.childAnswer === answered.answer
           ? { id: `r-${answered.id}`, from: "doto", text: currentPage.dotoReply, audioUrl: currentPage.dotoReplyAudioUrl }
           : answered.failed
@@ -591,7 +596,7 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
       return [question, { id: `t-${no}`, from: "parent", text: `“${currentPage.questionTip}”`, label: "부모님께" }];
     }
     if (currentPage.childAnswer) {
-      const said: DotoLine = { id: `a-${no}`, from: "child", text: currentPage.childAnswer, label: `${child.의} 대답` };
+      const said: DotoLine = { id: `a-${no}`, from: "child", text: currentPage.childAnswer, label: `${child.의} 대답`, action: listenAction };
       // 다시 펼쳤을 때는 지난번에 도토가 건넨 말을 소리 없이 보여 준다.
       return currentPage.dotoReply ? [said, { id: `d-${no}`, from: "doto", text: currentPage.dotoReply }] : [question, said];
     }

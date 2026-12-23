@@ -13,6 +13,7 @@ import SignupPage from "./pages/SignupPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import SettingsPage from "./pages/SettingsPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import TermsPage from "./pages/TermsPage";
 import CharacterCreatePage from "./pages/CharacterCreatePage";
 import CharacterPage from "./pages/CharacterPage";
 import AppShell from "./components/layout/AppShell";
@@ -32,6 +33,7 @@ const router = createBrowserRouter([
     children: [
       { path: "/intro", element: <IntroPage /> },
       { path: "/privacy", element: <PrivacyPage /> },
+      { path: "/terms", element: <TermsPage /> },
       {
         element: <GuestOnly />,
         children: [

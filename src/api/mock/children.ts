@@ -50,6 +50,7 @@ export const toChild = (child: MockChild): Child => {
     characters,
     selectedCharacterId: selected?.id ?? null,
     characterJobs,
+    voiceConsent: Boolean(child.voiceConsent),
   };
 };
 
@@ -244,6 +245,27 @@ export const mockChildrenApi: ChildrenApi = {
   },
 
   // 서버처럼 목록에서 빼고, 주인공이던 것을 지우면 남은 것 중 가장 최근 것이 주인공이 된다.
+  // 체험 버전은 녹음을 남기지 않는다. 동의 여부만 기억한다.
+  async setVoiceConsent(childId, agree) {
+    await simulateNetwork();
+    const db = loadDb();
+    const child = requireChild(childId, db);
+    child.voiceConsent = agree;
+    saveDb(db);
+    return toChild(child);
+  },
+
+  async listVoices(childId) {
+    await simulateNetwork();
+    requireChild(childId, loadDb());
+    return [];
+  },
+
+  async deleteVoice(childId) {
+    await simulateNetwork();
+    requireChild(childId, loadDb());
+  },
+
   async deleteCharacter(childId, characterId) {
     await simulateNetwork();
     const db = loadDb();

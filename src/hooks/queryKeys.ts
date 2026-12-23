@@ -7,6 +7,7 @@ export const queryKeys = {
   storybooks: (childId: string) => ["storybooks", childId] as const,
   storybook: (id: string) => ["storybook", id] as const,
   storybookOptions: ["storybook-options"] as const,
+  voices: (childId: string) => ["voices", childId] as const,
   storyReadiness: (childId: string, from: string, to: string) =>
     ["story-readiness", childId, from, to] as const,
 };

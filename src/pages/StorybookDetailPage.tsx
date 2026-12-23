@@ -240,12 +240,24 @@ export default function StorybookDetailPage() {
     askedDotoVoice.current = book.id;
     makeDotoVoice();
   }, [needsDotoVoice, book, makeDotoVoice]);
+  // 말로 한 대답의 녹음(보호자가 보관에 동의했을 때만 생긴다). 그 쪽의 대답을 저장할 때 함께 붙인다.
+  const recordings = useRef<Record<number, string>>({});
   const handleTranscribe = useCallback(
-    async (pageNo: number, audio: Blob) => (await api.transcribeAnswer(id ?? "", pageNo, audio)).text,
+    async (pageNo: number, audio: Blob) => {
+      const result = await api.transcribeAnswer(id ?? "", pageNo, audio);
+      if (result.recordingId) recordings.current[pageNo] = result.recordingId;
+      else delete recordings.current[pageNo];
+      return result.text;
+    },
     [id],
   );
   const handleSaveAnswer = useCallback(
-    (pageNo: number, answer: string) => saveAnswer({ pageNo, answer }),
+    async (pageNo: number, answer: string) => {
+      const recordingId = recordings.current[pageNo] ?? null;
+      const saved = await saveAnswer({ pageNo, answer, recordingId });
+      delete recordings.current[pageNo];
+      return saved;
+    },
     [saveAnswer],
   );
   const handleFinish = useCallback(() => countRead(), [countRead]);
@@ -372,6 +384,9 @@ export default function StorybookDetailPage() {
               onDotoReply={makeDotoReply}
               onFinish={handleFinish}
             />
+            <p className="mx-auto -mt-2 max-w-5xl text-center text-xs text-brown/45">
+              이 동화의 글과 그림, 읽어 주기와 도토의 목소리는 AI로 만들었어요.
+            </p>
             <ReadingTools book={b} />
             <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
               <section className="rounded-xl bg-sand-light p-6">

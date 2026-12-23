@@ -91,8 +91,8 @@ function useStorybookUpdate<T>(mutationFn: (input: T) => Promise<Storybook>) {
 }
 
 export function useSavePageAnswer(id: string) {
-  return useStorybookUpdate(({ pageNo, answer }: { pageNo: number; answer: string }) =>
-    api.savePageAnswer(id, pageNo, answer),
+  return useStorybookUpdate(({ pageNo, answer, recordingId }: { pageNo: number; answer: string; recordingId?: string | null }) =>
+    api.savePageAnswer(id, pageNo, answer, recordingId),
   );
 }
 

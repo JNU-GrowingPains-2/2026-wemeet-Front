@@ -1,4 +1,4 @@
-import type { Child } from "../types";
+import type { Child, VoiceRecording } from "../types";
 import { request } from "./client";
 import type { CharacterInput, ChildInput } from "./types";
 
@@ -15,6 +15,12 @@ export const childrenApi = {
   // 고를 수 있는 캐릭터 목록에서 하나를 지운다(그림 파일도 지운다). 주인공이던 것을 지우면 남은 것 중 가장 최근 것이 주인공이 된다.
   deleteCharacter: (childId: string, characterId: string) =>
     request<Child>("DELETE", `/children/${childId}/character/${characterId}`),
+  // 아이의 말 대답 녹음을 남길지. 동의를 거두면 남긴 녹음을 서버가 모두 지운다.
+  setVoiceConsent: (childId: string, agree: boolean) =>
+    request<Child>("PUT", `/children/${childId}/voice-consent`, { body: { agree } }),
+  listVoices: (childId: string) => request<VoiceRecording[]>("GET", `/children/${childId}/voices`),
+  deleteVoice: (childId: string, recordingId: string) =>
+    request<void>("DELETE", `/children/${childId}/voices/${recordingId}`),
 };
 
 export type ChildrenApi = typeof childrenApi;

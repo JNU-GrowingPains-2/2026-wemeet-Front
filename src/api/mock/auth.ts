@@ -63,6 +63,19 @@ export const mockAuthApi: AuthApi = {
     saveDb(db);
   },
 
+  async deleteAccount(password) {
+    await simulateNetwork();
+    const db = loadDb();
+    const user = requireUser(db);
+    if (user.password !== password) fail(400, "WRONG_PASSWORD", "비밀번호가 맞지 않아요.");
+    const childIds = new Set(db.children.filter((c) => c.userId === user.id).map((c) => c.id));
+    db.users = db.users.filter((u) => u.id !== user.id);
+    db.children = db.children.filter((c) => c.userId !== user.id);
+    db.diaries = db.diaries.filter((d) => !childIds.has(d.childId));
+    db.storybooks = db.storybooks.filter((b) => !childIds.has(b.childId));
+    saveDb(db);
+  },
+
   async getMe() {
     await simulateNetwork();
     const db = loadDb();

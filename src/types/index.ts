@@ -70,6 +70,18 @@ export interface Child {
   selectedCharacterId: string | null;
   // 방법마다 가장 최근 요청, 최근 것부터. 예전 서버는 내려 주지 않는다.
   characterJobs?: CharacterJob[];
+  // 아이의 말 대답 녹음을 남기는 데 보호자가 동의했는지
+  voiceConsent?: boolean;
+}
+
+// 아이 목소리 모음의 녹음 하나. 대답으로 저장한 것만 남는다.
+export interface VoiceRecording {
+  id: string;
+  storybookId: string;
+  pageNo: number;
+  transcript: string;
+  audioUrl: string;
+  createdAt: string;
 }
 
 export interface DiaryPhoto {
@@ -130,6 +142,8 @@ export interface StorybookPage {
   audioUrl?: string | null;
   // 도토가 이 쪽의 질문을 읽어 주는 음성. 책을 펼칠 때 makeDotoVoice 로 만든다.
   questionAudioUrl?: string | null;
+  // 아이가 말로 한 대답의 녹음. 보호자가 녹음 보관에 동의했을 때만 있다.
+  childAnswerAudioUrl?: string | null;
 }
 
 // 도토가 목소리로 건네는 정해진 말. hello: 표지, listen: 대답을 듣는 중, bye: 마지막 쪽

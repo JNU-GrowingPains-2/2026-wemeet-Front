@@ -251,7 +251,7 @@ export const mockStorybooksApi: StorybooksApi = {
     if (pageNo < 1 || pageNo > 6) fail(404, "PAGE_NOT_FOUND", "쪽을 찾을 수 없어요.");
     if (!audio.size) fail(400, "INVALID_AUDIO", "녹음이 비어 있어요. 다시 녹음해 주세요.");
     // 체험 버전은 실제로 받아쓰지 않고 예시 대답을 돌려준다.
-    return { text: "한 칸씩 올라갈 것 같아" };
+    return { text: "한 칸씩 올라갈 것 같아", recordingId: null };
   },
 
   async makeDotoReply(id, pageNo) {

@@ -13,6 +13,7 @@ export interface MockUser {
 
 export interface MockChild {
   id: string;
+  voiceConsent?: boolean;
   userId: string;
   name: string;
   birthDate: string | null;

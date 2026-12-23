@@ -11,6 +11,8 @@ export const authApi = {
     request<void>("POST", "/auth/logout", { body: { refreshToken }, auth: false }),
   changePassword: (input: PasswordChangeInput) => request<void>("POST", "/auth/password", { body: input }),
   getMe: () => request<MeResult>("GET", "/me"),
+  // 회원 탈퇴. 계정과 모든 기록·동화·사진·녹음을 지운다.
+  deleteAccount: (password: string) => request<void>("DELETE", "/me", { body: { password } }),
 };
 
 export type AuthApi = typeof authApi;

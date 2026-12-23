@@ -15,11 +15,12 @@ export const storybooksApi = {
     request<StoryReadiness>("GET", `/children/${childId}/storybooks/readiness`, {
       query: { period_start: periodStart, period_end: periodEnd },
     }),
-  savePageAnswer: (id: string, pageNo: number, answer: string) =>
-    request<Storybook>("PUT", `/storybooks/${id}/pages/${pageNo}/answer`, { body: { answer } }),
-  // 아이가 말로 한 대답을 글로 받아쓴다. 저장하지 않고 글만 돌려준다.
+  // 말로 한 대답이면 받아쓰기에서 받은 recordingId 를 함께 보내 녹음을 그 쪽에 붙인다.
+  savePageAnswer: (id: string, pageNo: number, answer: string, recordingId?: string | null) =>
+    request<Storybook>("PUT", `/storybooks/${id}/pages/${pageNo}/answer`, { body: { answer, recordingId: recordingId ?? null } }),
+  // 아이가 말로 한 대답을 글로 받아쓴다. 글은 저장하지 않고, 보호자가 동의했으면 녹음만 남긴다(recordingId).
   transcribeAnswer: (id: string, pageNo: number, audio: Blob) =>
-    request<{ text: string }>("POST", `/storybooks/${id}/pages/${pageNo}/answer/transcribe`, { raw: audio }),
+    request<{ text: string; recordingId: string | null }>("POST", `/storybooks/${id}/pages/${pageNo}/answer/transcribe`, { raw: audio }),
   // 저장된 대답에 도토가 건네는 한마디와 음성을 만든다.
   makeDotoReply: (id: string, pageNo: number) =>
     request<Storybook>("POST", `/storybooks/${id}/pages/${pageNo}/doto-reply`),

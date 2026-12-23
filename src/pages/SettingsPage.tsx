@@ -4,6 +4,8 @@ import { ChevronRight, CloudCheck, Info, KeyRound, Lock, LogOut, ShieldCheck, Sp
 import { USE_MOCK, errorMessage } from "../api";
 import { useAuth, useCurrentChild } from "../auth/authContext";
 import PageHeader from "../components/layout/PageHeader";
+import DeleteAccount from "../components/Settings/DeleteAccount";
+import VoiceKeeping from "../components/Settings/VoiceKeeping";
 import Button from "../components/common/Button";
 import CharacterVersions from "../components/Character/CharacterVersions";
 import CharacterAvatar from "../components/common/CharacterAvatar";
@@ -237,6 +239,8 @@ export default function SettingsPage() {
         </Button>
       </section>
 
+      <VoiceKeeping child={child} />
+
       <section className="mt-5 rounded-xl bg-white p-5 ring-1 ring-hairline sm:p-7">
         <h2 className="text-lg font-bold text-brown">기록 보관과 개인정보</h2>
         <ul className="mt-4 space-y-4 text-sm leading-relaxed">
@@ -269,9 +273,10 @@ export default function SettingsPage() {
             <li className="flex gap-3">
               <Info size={20} className="shrink-0 text-brown/60" aria-hidden />
               <div>
-                <p className="font-semibold text-brown">동화는 AI로 만들어요</p>
+                <p className="font-semibold text-brown">동화와 도토의 목소리는 AI로 만들어요</p>
                 <p className="text-brown/55">
-                  아이 이름, 아이 소개, 고른 기간의 기록 글을 AI가 읽고 글과 삽화를 지어요. 이 정보는 미국의 AI 서비스로 전송돼요.
+                  아이 이름, 아이 소개, 고른 기간의 기록 글을 AI가 읽고 글과 삽화를 지어요. 읽어 주기와 도토의 목소리도 사람이 아닌 AI
+                  목소리예요. 이 정보는 미국의 AI 서비스로 전송돼요.
                 </p>
               </div>
             </li>
@@ -292,6 +297,13 @@ export default function SettingsPage() {
             서비스 소개 보기
           </Link>
           <Link
+            to="/terms"
+            className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-white text-[15px] font-semibold text-brown ring-1 ring-hairline hover:bg-sand-light"
+          >
+            <Info size={17} aria-hidden />
+            이용약관
+          </Link>
+          <Link
             to="/privacy"
             className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-white text-[15px] font-semibold text-brown ring-1 ring-hairline hover:bg-sand-light"
           >
@@ -303,6 +315,7 @@ export default function SettingsPage() {
             로그아웃
           </Button>
         </div>
+        <DeleteAccount />
       </section>
     </div>
   );

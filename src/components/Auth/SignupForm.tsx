@@ -17,7 +17,7 @@ export default function SignupForm({ pending, serverError, onSubmit }: SignupFor
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
-  const [consents, setConsents] = useState<ConsentState>({ collect: false, overseas: false });
+  const [consents, setConsents] = useState<ConsentState>({ terms: false, collect: false, overseas: false });
   const [submitted, setSubmitted] = useState(false);
 
   const emailError = !EMAIL_PATTERN.test(email.trim()) ? "이메일 형식을 확인해 주세요." : undefined;
@@ -28,7 +28,7 @@ export default function SignupForm({ pending, serverError, onSubmit }: SignupFor
         ? "비밀번호는 128자까지 쓸 수 있어요."
         : undefined;
   const confirmError = passwordConfirm !== password ? "비밀번호가 서로 달라요." : undefined;
-  const agreeError = consents.collect && consents.overseas ? undefined : "필수 항목에 모두 동의해 주셔야 가입할 수 있어요.";
+  const agreeError = consents.terms && consents.collect && consents.overseas ? undefined : "필수 항목에 모두 동의해 주셔야 가입할 수 있어요.";
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
