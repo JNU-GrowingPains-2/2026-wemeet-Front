@@ -14,13 +14,14 @@ import type { StoryMode } from "../types";
 import { todayString } from "../utils/date";
 import { nameForms } from "../utils/korean";
 
+// 있었던 그대로의 일. 교훈이 없던 날이어도 아래 마음 카드로 동화 속에서 전한다.
 const EXAMPLES = [
+  "마트에서 공룡 장난감을 사 달라고 바닥에 누워 한참 울었다. 결국 못 사고 울면서 집에 왔다.",
+  "동생이 한참 쌓은 블록 탑을 무너뜨려서 소리 지르며 울었다. 동생도 따라 울었다.",
   "놀이터에서 처음으로 혼자 미끄럼틀을 탔다. 무섭다더니 내려와서는 또 타겠다고 웃었다.",
-  "동생이 울자 아끼는 곰 인형을 먼저 건네주었다. 동생이 웃자 자기도 같이 웃었다.",
-  "치과에서 무서웠지만 끝까지 입을 크게 벌리고 참았다. 나오면서 스티커를 자랑했다.",
 ];
 
-// 체험판 홈: 오늘 있었던 일 하나를 적으면, 기본 캐릭터가 주인공인 동화 한 권이 만들어진다.
+// 체험판 홈: 아이에게 있었던 일 하나를 적으면, 기본 캐릭터가 주인공인 동화 한 권이 만들어진다.
 export default function TrialHomePage() {
   const child = useCurrentChild();
   const navigate = useNavigate();
@@ -80,12 +81,12 @@ export default function TrialHomePage() {
         <div className="flex items-end gap-4">
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-bold leading-snug text-brown sm:text-3xl">
-              {forms.의} 오늘이
+              {forms.의} 하루가
               <br />
               그림동화가 돼요
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-brown/70">
-              오늘 있었던 일 하나만 적어 주세요. {forms.가} 주인공인 6쪽짜리 그림동화를 그려 드려요. 다 읽고 나면 다람쥐 도토가 {forms.에게} 질문도 건네요.
+              아이에게 있었던 일 하나만 적어 주세요. {forms.가} 주인공인 6쪽짜리 그림동화를 그려 드려요. 다 읽고 나면 다람쥐 도토가 {forms.에게} 질문도 건네요.
             </p>
           </div>
           <img
@@ -129,9 +130,9 @@ export default function TrialHomePage() {
       {left > 0 && !inProgress && (
         <form onSubmit={submit} className="mb-10 space-y-8">
           <section>
-            <h2 className="mb-1 text-lg font-bold text-brown">1. 오늘 어떤 일이 있었나요?</h2>
+            <h2 className="mb-1 text-lg font-bold text-brown">1. 아이에게 어떤 일이 있었나요?</h2>
             <p className="mb-3 text-sm text-brown/60">
-              누가, 어디서, 무엇을 했는지 두세 문장이면 충분해요.
+              누가, 어디서, 무엇을 했는지 있었던 그대로 두세 문장이면 충분해요. 꼭 오늘 일이 아니어도 괜찮아요.
               {TRIAL_BOOKS_PER_CHILD === 1 && " 체험판은 한 권만 만들 수 있으니, 아이와 꼭 함께 읽고 싶은 하루를 골라 주세요."}
             </p>
             <textarea
@@ -167,7 +168,7 @@ export default function TrialHomePage() {
 
           <section>
             <h2 className="mb-1 text-lg font-bold text-brown">2. 동화에 담고 싶은 마음이 있나요? <span className="text-sm font-medium text-brown/45">(골라도, 안 골라도 돼요)</span></h2>
-            <p className="mb-4 text-sm text-brown/60">고른 카드의 마음이 이야기 속에 자연스럽게 녹아들어요. 두 장까지 고를 수 있어요.</p>
+            <p className="mb-4 text-sm text-brown/60">그날엔 없었던 깨달음이어도 괜찮아요. 고른 마음을 주인공이 이야기 속에서 스스로 깨달아요. 두 장까지 고를 수 있어요.</p>
             <LessonCardDeck value={lessons} onChange={setLessons} />
           </section>
 

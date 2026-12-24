@@ -148,7 +148,7 @@ export default function IntroPage() {
             )}
             <h1 className="mt-5 font-display text-[32px] leading-[1.3] tracking-tight text-brown sm:text-[40px] lg:text-[48px]">
               아이를 닮은 주인공이<br />
-              오늘 있었던 일로<br />
+              아이에게 있었던 일로<br />
               동화 속을 걸어요.
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-brown/65 sm:text-lg lg:mx-0">
@@ -241,7 +241,7 @@ export default function IntroPage() {
               },
               {
                 title: "있었던 일과 전하고 싶은 마음을 남겨요",
-                body: "오늘 있었던 일을 두세 문장으로 적고, '용기', '배려'처럼 담고 싶은 마음 카드를 골라요. 하루도, 일주일도 한 권이 돼요.",
+                body: "있었던 일을 있는 그대로 두세 문장 적고, '용기', '기다림'처럼 일깨워 주고 싶은 마음 카드를 골라요. 그날엔 없던 깨달음도 주인공이 동화 속에서 얻어요. 하루도, 일주일의 기록도 한 권이 돼요.",
               },
               {
                 title: "함께 읽고, 듣고, 오래 간직해요",
@@ -513,7 +513,7 @@ export default function IntroPage() {
               내일의 그림책이 돼요
             </h2>
             <p className="mt-3 text-base text-brown/65">
-              {TRIAL_MODE ? "오늘 있었던 일 하나로, 우리 아이 첫 그림동화를 만들어 보세요." : "잊고 싶지 않은 우리 아이의 하루를 지금 남겨 보세요."}
+              {TRIAL_MODE ? "아이에게 있었던 일 하나로, 우리 아이 첫 그림동화를 만들어 보세요." : "잊고 싶지 않은 우리 아이의 하루를 지금 남겨 보세요."}
             </p>
             <Link
               to={ctaTo}
@@ -551,7 +551,7 @@ const TRIAL_FAQS = TRIAL_MODE
   ? [
       {
         q: "체험판에서는 무엇을 해 볼 수 있나요?",
-        a: `아이 사진 한 장으로 닮은 캐릭터를 세 가지 그림체로 만들어 보고, 오늘 있었던 일 하나로 그 캐릭터가 주인공인 6장면 그림동화를 만들어 드려요. 사진 없이 기본 캐릭터로 만들 수도 있어요. 도토와 함께 읽고 소리 내어 읽어 주기도 들어 볼 수 있어요. ${TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드려요." : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있어요.`}`,
+        a: `아이 사진 한 장으로 닮은 캐릭터를 세 가지 그림체로 만들어 보고, 아이에게 있었던 일 하나로 그 캐릭터가 주인공인 6장면 그림동화를 만들어 드려요. 사진 없이 기본 캐릭터로 만들 수도 있어요. 도토와 함께 읽고 소리 내어 읽어 주기도 들어 볼 수 있어요. ${TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드려요." : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있어요.`}`,
       },
       {
         q: "정식 버전은 언제 나오나요?",
