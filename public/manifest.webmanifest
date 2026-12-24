@@ -1,0 +1,20 @@
+{
+  "name": "하루동화",
+  "short_name": "하루동화",
+  "description": "사진 한 장과 짧은 글로 아이의 하루를 기록하고, 쌓인 기록으로 우리 아이가 주인공인 그림동화를 만들어요.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ko",
+  "dir": "ltr",
+  "background_color": "#fffdf7",
+  "theme_color": "#fffdf7",
+  "categories": ["lifestyle", "education", "kids"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

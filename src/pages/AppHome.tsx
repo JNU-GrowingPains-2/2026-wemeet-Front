@@ -1,4 +1,5 @@
 import { useState } from "react";
+import InstallAppCard from "../components/common/InstallAppCard";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -84,6 +85,9 @@ export default function AppHome() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+      <div className="mb-4">
+        <InstallAppCard dismissible />
+      </div>
       {/* 인사 + 오늘 */}
       <section className="home-diary-welcome relative rounded-2xl border border-hairline/80 bg-sand-light px-5 py-6 sm:px-8 sm:py-8">
         <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_280px] lg:gap-12">

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import InstallAppCard from "../components/common/InstallAppCard";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -349,6 +350,9 @@ export default function IntroPage() {
           <img src={brandArt.momReading} alt="" loading="lazy" className="mx-auto w-full max-w-lg mix-blend-multiply soft-edges" />
         </div>
       </section>
+      <div className="mx-auto -mt-8 max-w-md px-4 pb-16 sm:-mt-12 sm:pb-20">
+        <InstallAppCard />
+      </div>
 
       <footer className="border-t border-hairline bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-brown/50 sm:flex-row sm:items-center sm:justify-between sm:px-6">

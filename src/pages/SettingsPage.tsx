@@ -4,6 +4,7 @@ import { ChevronRight, CloudCheck, Info, KeyRound, Lock, LogOut, ShieldCheck, Sp
 import { USE_MOCK, errorMessage } from "../api";
 import { useAuth, useCurrentChild } from "../auth/authContext";
 import PageHeader from "../components/layout/PageHeader";
+import InstallAppCard from "../components/common/InstallAppCard";
 import DeleteAccount from "../components/Settings/DeleteAccount";
 import VoiceKeeping from "../components/Settings/VoiceKeeping";
 import Button from "../components/common/Button";
@@ -238,6 +239,10 @@ export default function SettingsPage() {
           아이 소개 저장
         </Button>
       </section>
+
+      <div className="mt-5">
+        <InstallAppCard />
+      </div>
 
       <VoiceKeeping child={child} />
 
