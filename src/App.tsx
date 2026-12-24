@@ -46,8 +46,9 @@ const FULL_ROUTES = [
   },
 ];
 
-// 체험판: 하루 이야기로 동화 만들기와 읽기만 열고, 나머지 메뉴는 정식 버전 미리보기로 보여 준다.
+// 체험판: 사진으로 닮은 캐릭터 만들기와 하루 이야기 동화 한 권을 열고, 나머지 메뉴는 정식 버전 미리보기로 보여 준다.
 const TRIAL_ROUTES = [
+  { path: "/character", element: <CharacterPage /> },
   {
     element: <AppShell />,
     children: [
@@ -55,8 +56,7 @@ const TRIAL_ROUTES = [
       { path: "/preview", element: <PreviewPage /> },
       { path: "/storybooks/:id", element: <StorybookDetailPage /> },
       { path: "/settings", element: <SettingsPage /> },
-      { path: "/character", element: <PreviewPage focus="lookalike" /> },
-      { path: "/characters/new", element: <PreviewPage focus="lookalike" /> },
+      { path: "/characters/new", element: <CharacterCreatePage /> },
       { path: "/diary/:date", element: <PreviewPage focus="diary" /> },
       { path: "/storybooks", element: <PreviewPage focus="library" /> },
       { path: "/storybooks/new", element: <PreviewPage focus="more" /> },

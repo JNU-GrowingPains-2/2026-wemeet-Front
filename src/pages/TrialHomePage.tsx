@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpen, Lock, Sparkles, Wand2 } from "lucide-react";
+import { ArrowRight, BookOpen, Camera, Lock, Sparkles, Wand2 } from "lucide-react";
 import { errorMessage } from "../api";
 import { useCurrentChild } from "../auth/authContext";
 import { characterArt } from "../assets/art";
@@ -31,9 +31,15 @@ export default function TrialHomePage() {
   const [lessons, setLessons] = useState<string[]>([]);
   const [storyMode, setStoryMode] = useState<StoryMode | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  // 캐릭터 화면 아래쪽에서 넘어오면 스크롤이 남아 있어서, 들어올 때 맨 위에서 시작한다.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, []);
 
   const forms = nameForms(child.name);
   const gender = child.gender ?? "girl";
+  // 사진으로 그린 닮은 캐릭터가 주인공이면 그 그림을, 아니면 기본 캐릭터를 보여 준다.
+  const hasLookalike = child.characters.some((c) => c.mode !== "appearance");
   const made = books.data?.length ?? 0;
   const left = Math.max(0, TRIAL_BOOKS_PER_CHILD - made);
   const inProgress = books.data?.find((b) => b.status === "queued" || b.status === "processing");
@@ -83,12 +89,28 @@ export default function TrialHomePage() {
             </p>
           </div>
           <img
-            src={characterArt[gender].full}
-            alt={`체험판 기본 주인공`}
-            className="hidden h-40 w-auto shrink-0 drop-shadow-sm sm:block"
+            src={child.characterImageUrl ?? characterArt[gender].full}
+            alt={`${forms.의} 동화 주인공`}
+            className="hidden h-40 w-auto shrink-0 rounded-2xl drop-shadow-sm sm:block"
           />
         </div>
       </section>
+
+      {!hasLookalike && left > 0 && (
+        <Link
+          to="/characters/new"
+          className="mb-8 flex items-center gap-4 rounded-2xl border border-sand-soft bg-white p-5 shadow-sm transition-colors hover:bg-sand-light/60"
+        >
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sand-light text-sand-ink">
+            <Camera size={22} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-brown">먼저 사진 한 장으로 {forms.를} 닮은 주인공을 만들어 보세요</p>
+            <p className="text-sm text-brown/60">세 가지 그림체로 그려 드려요. 사진은 그린 뒤 바로 지워요. 건너뛰면 기본 캐릭터로 만들어요.</p>
+          </div>
+          <ArrowRight size={18} className="text-brown/45" aria-hidden />
+        </Link>
+      )}
 
       {inProgress && (
         <Link
@@ -224,8 +246,8 @@ export default function TrialHomePage() {
 
       {/* 정식 버전 미리보기 */}
       <section className="mb-6">
-        <h2 className="mb-1 text-lg font-bold text-brown">정식 버전에서는 이런 것도 돼요</h2>
-        <p className="mb-4 text-sm text-brown/60">체험판에서는 잠가 두었어요. 곧 열어 드릴게요.</p>
+        <h2 className="mb-1 text-lg font-bold text-brown">곧 정식 출시와 함께 열려요</h2>
+        <p className="mb-4 text-sm text-brown/60">써 보시고 설문에 의견을 남겨 주시면, 어떤 기능부터 열지 정하는 데 그대로 반영할게요.</p>
         <ul className="grid gap-3 sm:grid-cols-2">
           {Object.entries(LOCKED_FEATURES).map(([key, feature]) => (
             <li key={key} className="rounded-2xl border border-dashed border-sand-soft bg-paper p-4">
@@ -237,10 +259,7 @@ export default function TrialHomePage() {
             </li>
           ))}
         </ul>
-        <Link to="/preview" className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sand-ink hover:underline">
-          닮은 캐릭터가 어떻게 그려지는지 보기
-          <ArrowRight size={15} aria-hidden />
-        </Link>
+
       </section>
     </main>
   );

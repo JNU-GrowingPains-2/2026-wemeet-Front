@@ -73,7 +73,7 @@ export default function OnboardingPage() {
         gender,
         profile: withProfile && !isProfileEmpty(profile) ? profile : null,
       },
-      { onSuccess: () => navigate(TRIAL_MODE ? "/" : "/character", { replace: true }) },
+      { onSuccess: () => navigate("/character", { replace: true }) },
     );
   };
 
@@ -117,7 +117,7 @@ export default function OnboardingPage() {
         )}
         <div className="mt-7 flex flex-col gap-2">
           <Button size="lg" loading={createChild.isPending} className="w-full" onClick={() => finish(true)}>
-            {TRIAL_MODE ? "다음: 동화 만들러 가기" : "다음: 사진으로 캐릭터 만들기"}
+            다음: 사진으로 캐릭터 만들기
           </Button>
           <div className="flex gap-2">
             {backButton(1)}

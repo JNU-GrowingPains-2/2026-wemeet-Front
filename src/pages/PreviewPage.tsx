@@ -27,7 +27,7 @@ export default function PreviewPage({ focus }: { focus?: LockedFeature }) {
       <section className="mb-10">
         <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-sand-light px-3 py-1 text-xs font-semibold text-sand-ink">
           <Sparkles size={13} aria-hidden />
-          정식 버전 미리보기
+          체험판에서 바로 해 볼 수 있어요
         </span>
         <h2 className="text-2xl font-bold leading-snug text-brown sm:text-3xl">
           사진 한 장이면,
@@ -35,7 +35,7 @@ export default function PreviewPage({ focus }: { focus?: LockedFeature }) {
           우리 아이가 동화의 주인공이 돼요
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-brown/70">
-          체험판은 기본 캐릭터로 그려요. 정식 버전에서는 아이 사진을 올리면 아이를 꼭 닮은 캐릭터를 세 가지 그림체로 그려 드리고, 부모님이 고른 캐릭터가 모든 동화의 주인공이 돼요. 사진은 캐릭터를 그리는 데 한 번만 쓰고 바로 지워요.
+          아이 사진을 올리면 아이를 꼭 닮은 캐릭터를 세 가지 그림체로 그려 드려요. 부모님이 고른 캐릭터가 동화의 주인공이 되고, 사진은 그리는 데 한 번만 쓰고 바로 지워요.
         </p>
       </section>
 
@@ -68,7 +68,7 @@ export default function PreviewPage({ focus }: { focus?: LockedFeature }) {
       </ol>
 
       <section className="mb-10">
-        <h2 className="mb-4 text-lg font-bold text-brown">정식 버전에서 함께 열리는 것들</h2>
+        <h2 className="mb-4 text-lg font-bold text-brown">곧 정식 출시와 함께 열려요</h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {Object.entries(LOCKED_FEATURES).map(([key, feature]) => (
             <li
@@ -89,10 +89,10 @@ export default function PreviewPage({ focus }: { focus?: LockedFeature }) {
       </section>
 
       <Link
-        to="/"
+        to="/characters/new"
         className="mb-6 flex min-h-14 items-center justify-center gap-2 rounded-lg bg-sand px-6 font-semibold text-brown shadow-sm hover:bg-sand-strong"
       >
-        지금은 체험판으로 동화 만들어 보기
+        사진으로 닮은 주인공 만들어 보기
         <ArrowRight size={18} aria-hidden />
       </Link>
     </main>

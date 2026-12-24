@@ -286,10 +286,14 @@ export const mockChildrenApi: ChildrenApi = {
 
   async createCharacter(childId, input) {
     await simulateNetwork();
-    if (TRIAL_MODE) {
-      fail(403, "TRIAL_LOCKED", "아이를 닮은 캐릭터는 정식 버전에서 만들 수 있어요. 체험판은 기본 캐릭터로 만들어요.");
-    }
     const mode = input?.mode ?? "appearance";
+    if (TRIAL_MODE) {
+      // 서버와 같은 규칙: 사진 방법만, 방법마다 한 번(거절·실패는 세지 않음)
+      if (!isStyleMode(mode)) fail(403, "TRIAL_LOCKED", "체험판에서는 사진으로만 캐릭터를 만들 수 있어요.");
+      if (jobList(requireChild(childId)).some((job) => job.mode === mode && job.status !== "failed")) {
+        fail(429, "TRIAL_CHARACTER_LIMIT", "체험판에서는 사진 한 장으로 캐릭터를 만들어 볼 수 있어요. 정식 버전에서 더 만나요!");
+      }
+    }
     // 그림은 먼저 만들어 둔다. 세 요청이 함께 와도, 아래의 읽기→고치기→저장이 기다림 없이 이어져 서로 덮어쓰지 않는다.
     const gender = requireChild(childId).gender;
     const drawn = isStyleMode(mode) ? await drawMockCharacter(gender ?? "girl", mode) : null;

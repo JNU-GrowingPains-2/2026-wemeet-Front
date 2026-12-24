@@ -1,6 +1,5 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import FullPageStatus from "../components/common/FullPageStatus";
-import { TRIAL_MODE } from "../constants/trial";
 import { useAuth } from "./authContext";
 
 function AuthPending() {
@@ -43,7 +42,7 @@ export function RequireNoChild() {
   if (child) {
     const drawing = child.characterStatus === "queued" || child.characterStatus === "processing";
     const onlyAppearance = child.characters.every((c) => c.mode === "appearance");
-    return <Navigate to={!TRIAL_MODE && (drawing || onlyAppearance) ? "/character" : "/"} replace />;
+    return <Navigate to={drawing || onlyAppearance ? "/character" : "/"} replace />;
   }
   return <Outlet />;
 }

@@ -10,10 +10,6 @@ export const TRIAL_TEXT_MAX = 500;
 
 // 정식 버전에서 열리는 기능. 체험판 화면에서는 잠가 두고 미리 보여 준다.
 export const LOCKED_FEATURES = {
-  lookalike: {
-    title: "우리 아이를 닮은 주인공",
-    body: "아이 사진 한 장이면 아이를 꼭 닮은 캐릭터가 그려지고, 그 캐릭터가 모든 동화의 주인공이 돼요.",
-  },
   diary: {
     title: "하루하루 쌓이는 기록",
     body: "사진, 날씨, 기분과 함께 그날을 남겨 두면 일주일, 한 달의 이야기가 한 권으로 엮여요.",

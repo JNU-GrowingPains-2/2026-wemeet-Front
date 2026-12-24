@@ -30,6 +30,7 @@ import type { ChildGender } from "../types";
 import { previewArt } from "../assets/preview";
 import { dotoImage } from "../components/StorybookViewer/doto";
 import { TRIAL_BOOKS_PER_CHILD, TRIAL_MODE } from "../constants/trial";
+import PhotoPromise from "../components/Character/PhotoPromise";
 
 const NAV_LINKS = [
   { href: "#why", label: "하루동화는" },
@@ -78,7 +79,7 @@ export default function IntroPage() {
   const ctaTo = isSignedIn ? "/" : "/signup";
   const ctaLabel = isSignedIn
     ? TRIAL_MODE ? "체험판으로 가기" : "내 기록 보러 가기"
-    : TRIAL_MODE ? "하루 이야기로 동화 만들어 보기" : "무료로 시작하기";
+    : TRIAL_MODE ? "무료로 먼저 만들어 보기" : "무료로 시작하기";
   const [sampleGender, setSampleGender] = useState<ChildGender>("girl");
 
   const sampleEntry = useMemo(() => buildExampleEntries()[2], []);
@@ -140,7 +141,7 @@ export default function IntroPage() {
             {TRIAL_MODE ? (
               <p className="inline-flex items-center gap-1.5 rounded-full bg-sand-light px-3 py-1 text-sm font-semibold text-sand-ink">
                 <Sparkles size={14} aria-hidden />
-                지금은 무료 체험판 · 하루 이야기 하나로 만들어 보세요
+                곧 정식 출시 · 지금 무료로 먼저 써 보고 의견을 들려주세요
               </p>
             ) : (
               <p className="inline-flex items-center gap-2 text-sm font-medium text-sand-ink">하루동화 · 우리 아이가 주인공인 그림동화</p>
@@ -265,9 +266,9 @@ export default function IntroPage() {
           <p className="flex items-center gap-2 text-sm font-semibold text-sand-ink">
             닮은 주인공
             {TRIAL_MODE && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-sand-light px-2.5 py-0.5 text-xs">
-                <Lock size={11} aria-hidden />
-                정식 버전에서 열려요
+              <span className="inline-flex items-center gap-1 rounded-full bg-forest-light px-2.5 py-0.5 text-xs text-forest">
+                <Sparkles size={11} aria-hidden />
+                체험판에서 바로 해 볼 수 있어요
               </span>
             )}
           </p>
@@ -276,7 +277,7 @@ export default function IntroPage() {
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-brown/65">
             아이 사진을 올리면 아이를 닮은 캐릭터를 세 가지 그림체로 그려 드려요. 부모님이 고른 캐릭터가 이후 모든 동화의 주인공이 되고, 사진은 캐릭터를 그린 직후 바로 지워요.
-            {TRIAL_MODE && " 체험판에서는 기본 캐릭터 서아·도윤이가 주인공을 맡아요."}
+
           </p>
           <ol className="mx-auto mt-12 grid max-w-4xl items-center gap-4 sm:grid-cols-[1fr_auto_1fr_auto_1fr]">
             {[
@@ -305,6 +306,10 @@ export default function IntroPage() {
               </li>
             ))}
           </ol>
+          <div className="mx-auto mt-14 max-w-5xl">
+            <h3 className="mb-4 text-center text-lg font-bold text-brown">아이 사진은 이렇게 지켜요</h3>
+            <PhotoPromise />
+          </div>
         </div>
       </section>
 
@@ -431,10 +436,10 @@ export default function IntroPage() {
         {TRIAL_MODE && (
           <div className="mx-auto mt-16 max-w-3xl px-4 sm:px-6">
             <div className="rounded-2xl bg-brown px-6 py-8 text-center text-white sm:px-10">
-              <p className="text-sm font-semibold text-sand-soft">무료 체험판</p>
-              <h3 className="mt-2 font-book text-2xl font-bold leading-snug sm:text-3xl">오늘 있었던 일, 지금 동화로 만들어 보세요</h3>
+              <p className="text-sm font-semibold text-sand-soft">곧 정식 출시 · 먼저 써 볼 부모님을 찾아요</p>
+              <h3 className="mt-2 font-book text-2xl font-bold leading-snug sm:text-3xl">우리 아이를 닮은 주인공으로, 오늘을 동화로</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-white/75">
-                가입하고 두세 문장만 적으면 1~2분 안에 6장면 그림동화가 완성돼요. {TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드리고," : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있고,`} 다 읽은 뒤 짧은 설문에 답해 주시면 정식 버전에 꼭 반영할게요.
+                사진 한 장으로 아이를 닮은 캐릭터를 만들고, 두세 문장만 적으면 1~2분 안에 6장면 그림동화가 완성돼요. {TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드리고," : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있고,`} 좋았던 점도 아쉬운 점도 솔직하게 들려주세요. 보내 주신 의견은 정식 버전에 그대로 반영할게요.
               </p>
               <Link
                 to={ctaTo}
@@ -546,11 +551,11 @@ const TRIAL_FAQS = TRIAL_MODE
   ? [
       {
         q: "체험판에서는 무엇을 해 볼 수 있나요?",
-        a: `오늘 있었던 일 하나를 적으면 기본 캐릭터(서아·도윤)가 주인공인 6장면 그림동화를 만들어 드려요. 도토와 함께 읽고 소리 내어 읽어 주기도 들어 볼 수 있어요. ${TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드려요." : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있어요.`}`,
+        a: `아이 사진 한 장으로 닮은 캐릭터를 세 가지 그림체로 만들어 보고, 오늘 있었던 일 하나로 그 캐릭터가 주인공인 6장면 그림동화를 만들어 드려요. 사진 없이 기본 캐릭터로 만들 수도 있어요. 도토와 함께 읽고 소리 내어 읽어 주기도 들어 볼 수 있어요. ${TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드려요." : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있어요.`}`,
       },
       {
-        q: "아이를 닮은 캐릭터는 언제 만들 수 있나요?",
-        a: "닮은 캐릭터, 하루하루 쌓는 기록, 여러 날을 엮은 동화, 동화 서재는 정식 버전에서 열려요. 설문에서 출시 소식 받기를 고르시면 가장 먼저 알려 드릴게요.",
+        q: "정식 버전은 언제 나오나요?",
+        a: "곧 출시해요. 하루하루 쌓는 기록, 여러 날을 엮은 동화, 언제든 다시 꺼내 읽는 서재가 함께 열려요. 설문에서 출시 소식 받기를 고르시면 가장 먼저 알려 드릴게요.",
       },
     ]
   : [];
@@ -566,8 +571,8 @@ const FAQS = [
     a: "아이에게 실제로 있었던 일을 소재로, 고르신 마음 카드(용기, 나눔, 정직 등)를 이야기의 중심에 두고 AI가 6장면의 글과 그림을 지어요. 아이 나이에 맞춰 문장 길이와 낱말을 고르고, 교훈은 가르치듯 말하지 않고 이야기 속에서 스스로 느끼게 해요.",
   },
   {
-    q: "아이 사진이 그대로 동화 캐릭터가 되나요?",
-    a: "사진을 그대로 쓰지 않아요. 아이 사진 한 장으로 아이를 닮은 그림책 캐릭터를 세 가지 화풍으로 그리고, 마음에 드는 하나를 골라 주인공으로 써요. 사진은 캐릭터를 그린 직후 지우고, 만든 캐릭터는 설정에서 언제든 바꿀 수 있어요.",
+    q: "아이 사진은 어디로 가나요? 안전한가요?",
+    a: "아이 사진은 OpenAI 같은 외부 AI 회사로 보내지 않아요. 하루동화 팀이 그림책 그림체로 직접 학습시킨 캐릭터 AI가 하루동화 전용 서버에서 캐릭터를 그리고, 그리자마자 사진을 지워요. 아이 사진으로 AI를 학습시키지 않으며, 동화 속 장면은 사진이 아닌 완성된 캐릭터 그림으로 그려요.",
   },
   {
     q: "도토는 아이 대답을 어떻게 하나요?",
