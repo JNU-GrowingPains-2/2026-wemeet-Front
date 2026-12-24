@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Download, Share, SquarePlus, X } from "lucide-react";
-import { isIos, isStandalone, useInstallPrompt } from "../../pwa";
+import { iosBrowser, isIos, isStandalone, useInstallPrompt } from "../../pwa";
 
 const DISMISS_KEY = "harudonghwa:install-dismissed";
 
@@ -48,7 +48,8 @@ export default function InstallAppCard({ dismissible = false }: { dismissible?: 
           </>
         ) : (
           <p className="text-brown/60">
-            사파리 아래쪽 <Share size={14} className="inline align-[-2px]" aria-label="공유" /> 공유 버튼을 누르고{" "}
+            {iosBrowser() === "safari" ? "사파리 아래쪽" : "주소창 오른쪽"}{" "}
+            <Share size={14} className="inline align-[-2px]" aria-label="공유" /> 공유 버튼을 누르고{" "}
             <SquarePlus size={14} className="inline align-[-2px]" aria-hidden /> <strong>홈 화면에 추가</strong>를 골라 주세요.
           </p>
         )}

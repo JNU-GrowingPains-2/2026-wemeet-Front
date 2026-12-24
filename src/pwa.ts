@@ -43,6 +43,11 @@ export function isIos() {
   return /iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
 }
 
+// 아이폰의 크롬·엣지·파이어폭스(iOS 16.4+)도 홈 화면에 추가할 수 있다. 공유 버튼이 주소창 쪽에 있다.
+export function iosBrowser(): "safari" | "other" {
+  return /CriOS|EdgiOS|FxiOS/.test(navigator.userAgent) ? "other" : "safari";
+}
+
 export function useInstallPrompt() {
   const [, rerender] = useState(0);
   useEffect(() => {
