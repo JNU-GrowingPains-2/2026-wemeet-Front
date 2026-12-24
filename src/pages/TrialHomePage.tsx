@@ -69,7 +69,7 @@ export default function TrialHomePage() {
       <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-sand-light via-paper to-blush/50 p-6 sm:p-8">
         <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-sand-ink">
           <Sparkles size={13} aria-hidden />
-          체험판 · 동화 {left}권 더 만들 수 있어요
+          {TRIAL_BOOKS_PER_CHILD === 1 ? "체험판 · 동화 한 권을 무료로 만들어 드려요" : `체험판 · 동화 ${left}권 더 만들 수 있어요`}
         </span>
         <div className="flex items-end gap-4">
           <div className="min-w-0 flex-1">
@@ -98,7 +98,7 @@ export default function TrialHomePage() {
           <Wand2 className="shrink-0 text-ocean-deep" aria-hidden />
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-brown">동화를 그리고 있어요</p>
-            <p className="text-sm text-brown/65">보통 2~3분 걸려요. 눌러서 진행 상황을 볼 수 있어요.</p>
+            <p className="text-sm text-brown/65">보통 1~2분 걸려요. 눌러서 진행 상황을 볼 수 있어요.</p>
           </div>
           <ArrowRight size={18} className="text-brown/45" aria-hidden />
         </Link>
@@ -108,7 +108,10 @@ export default function TrialHomePage() {
         <form onSubmit={submit} className="mb-10 space-y-8">
           <section>
             <h2 className="mb-1 text-lg font-bold text-brown">1. 오늘 어떤 일이 있었나요?</h2>
-            <p className="mb-3 text-sm text-brown/60">누가, 어디서, 무엇을 했는지 두세 문장이면 충분해요.</p>
+            <p className="mb-3 text-sm text-brown/60">
+              누가, 어디서, 무엇을 했는지 두세 문장이면 충분해요.
+              {TRIAL_BOOKS_PER_CHILD === 1 && " 체험판은 한 권만 만들 수 있으니, 아이와 꼭 함께 읽고 싶은 하루를 골라 주세요."}
+            </p>
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -181,7 +184,7 @@ export default function TrialHomePage() {
 
       {left === 0 && !inProgress && (
         <section className="mb-10 rounded-2xl border border-hairline bg-white p-6 text-center">
-          <h2 className="text-lg font-bold text-brown">체험판 동화를 모두 만들었어요</h2>
+          <h2 className="text-lg font-bold text-brown">체험판 동화가 완성됐어요</h2>
           <p className="mt-1 text-sm text-brown/65">
             만든 동화를 다시 읽어 보고, 아래 설문에 한마디 남겨 주시면 정식 버전에 꼭 반영할게요.
           </p>

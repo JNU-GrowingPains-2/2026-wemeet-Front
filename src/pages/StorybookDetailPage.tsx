@@ -438,10 +438,12 @@ export default function StorybookDetailPage() {
               </Button>
             </>
           )}
-          <Button variant="ghost" onClick={() => setConfirmDelete(true)} className="text-error hover:bg-error-light hover:text-error">
-            <Trash2 size={16} aria-hidden />
-            동화 삭제
-          </Button>
+          {!TRIAL_MODE && (
+            <Button variant="ghost" onClick={() => setConfirmDelete(true)} className="text-error hover:bg-error-light hover:text-error">
+              <Trash2 size={16} aria-hidden />
+              동화 삭제
+            </Button>
+          )}
         </div>
       </div>
     );

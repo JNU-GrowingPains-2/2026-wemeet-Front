@@ -335,6 +335,7 @@ export const mockStorybooksApi: StorybooksApi = {
 
   async deleteStorybook(id) {
     await simulateNetwork();
+    if (TRIAL_MODE) fail(403, "TRIAL_LOCKED", "체험판에서는 만든 동화를 지울 수 없어요.");
     const db = loadDb();
     const book = requireOwnedStorybook(id, db);
     db.storybooks = db.storybooks.filter((b) => b !== book);

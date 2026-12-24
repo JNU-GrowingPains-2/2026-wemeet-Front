@@ -3,7 +3,7 @@
 import type { SurveyFeature } from "../types";
 
 export const TRIAL_MODE = import.meta.env.VITE_TRIAL_MODE === "true";
-export const TRIAL_BOOKS_PER_CHILD = Number(import.meta.env.VITE_TRIAL_BOOKS_PER_CHILD ?? 2) || 2;
+export const TRIAL_BOOKS_PER_CHILD = Number(import.meta.env.VITE_TRIAL_BOOKS_PER_CHILD ?? 1) || 1;
 
 export const TRIAL_TEXT_MIN = 10;
 export const TRIAL_TEXT_MAX = 500;

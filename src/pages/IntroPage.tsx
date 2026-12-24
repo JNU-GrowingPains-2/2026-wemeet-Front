@@ -434,7 +434,7 @@ export default function IntroPage() {
               <p className="text-sm font-semibold text-sand-soft">무료 체험판</p>
               <h3 className="mt-2 font-book text-2xl font-bold leading-snug sm:text-3xl">오늘 있었던 일, 지금 동화로 만들어 보세요</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-white/75">
-                가입하고 두세 문장만 적으면 2~3분 안에 6장면 그림동화가 완성돼요. 아이 한 명당 {TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있고, 다 읽은 뒤 짧은 설문에 답해 주시면 정식 버전에 꼭 반영할게요.
+                가입하고 두세 문장만 적으면 1~2분 안에 6장면 그림동화가 완성돼요. {TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드리고," : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있고,`} 다 읽은 뒤 짧은 설문에 답해 주시면 정식 버전에 꼭 반영할게요.
               </p>
               <Link
                 to={ctaTo}
@@ -546,7 +546,7 @@ const TRIAL_FAQS = TRIAL_MODE
   ? [
       {
         q: "체험판에서는 무엇을 해 볼 수 있나요?",
-        a: `오늘 있었던 일 하나를 적으면 기본 캐릭터(서아·도윤)가 주인공인 6장면 그림동화를 만들어 드려요. 도토와 함께 읽고 소리 내어 읽어 주기도 들어 볼 수 있어요. 아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있어요.`,
+        a: `오늘 있었던 일 하나를 적으면 기본 캐릭터(서아·도윤)가 주인공인 6장면 그림동화를 만들어 드려요. 도토와 함께 읽고 소리 내어 읽어 주기도 들어 볼 수 있어요. ${TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드려요." : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있어요.`}`,
       },
       {
         q: "아이를 닮은 캐릭터는 언제 만들 수 있나요?",
