@@ -3,6 +3,7 @@ import type { StoryReadiness, Storybook, StorybookStatus, StorybookSummary } fro
 import { LESSON_JOINER, LESSON_MAX, LESSON_TAGS, STORY_PERIOD_MAX_DAYS, VOICES, splitLessons } from "../../constants/storybook";
 import { buildStory, mockPageQuestions, pickStorySlug } from "../../mock/stories";
 import { daysBetweenInclusive, todayString } from "../../utils/date";
+import { TRIAL_BOOKS_PER_CHILD, TRIAL_MODE } from "../../constants/trial";
 import { loadDb, newId, nowIso, saveDb, type MockDb, type MockStorybook } from "./db";
 import { clone, fail, requireChild, requireUser, simulateNetwork } from "./util";
 
@@ -145,6 +146,13 @@ export const mockStorybooksApi: StorybooksApi = {
     ).length;
     if (diaryCount < 1) {
       fail(400, "NOT_ENOUGH_DIARIES", "이 기간에는 기록이 없어요. 기록을 먼저 남겨 주세요.");
+    }
+
+    if (TRIAL_MODE) {
+      if (periodStart !== periodEnd) fail(400, "TRIAL_ONE_DAY", "체험판은 하루 이야기로만 동화를 만들 수 있어요.");
+      if (db.storybooks.filter((b) => b.childId === childId).length >= TRIAL_BOOKS_PER_CHILD) {
+        fail(429, "TRIAL_STORYBOOK_LIMIT", "체험판에서 만들 수 있는 동화를 모두 만들었어요. 정식 버전에서 더 만나요!");
+      }
     }
 
     const lessons = [...new Set(splitLessons(input.lessonTag))];
@@ -300,6 +308,29 @@ export const mockStorybooksApi: StorybooksApi = {
     book.readCount = (book.readCount ?? 0) + 1;
     saveDb(db);
     return { readCount: book.readCount };
+  },
+
+  async getSurvey(id) {
+    await simulateNetwork();
+    const db = loadDb();
+    requireCompleted(id, db);
+    return clone((db.surveys ?? []).find((s) => s.storybookId === id) ?? null);
+  },
+
+  async saveSurvey(id, answers) {
+    await simulateNetwork();
+    const db = loadDb();
+    requireCompleted(id, db);
+    const survey = {
+      ...answers,
+      wantedFeatures: [...new Set(answers.wantedFeatures)],
+      comment: answers.comment?.trim() || null,
+      storybookId: id,
+      updatedAt: nowIso(),
+    };
+    db.surveys = [...(db.surveys ?? []).filter((s) => s.storybookId !== id), survey];
+    saveDb(db);
+    return clone(survey);
   },
 
   async deleteStorybook(id) {

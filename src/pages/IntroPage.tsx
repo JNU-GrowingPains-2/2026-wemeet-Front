@@ -3,11 +3,17 @@ import InstallAppCard from "../components/common/InstallAppCard";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
+  BookHeart,
   Camera,
   CloudCheck,
+  Ear,
+  Gift,
   Lock,
+  MessageCircleQuestion,
+  Mic,
   PenLine,
   ShieldCheck,
+  Sparkles,
   Sticker as StickerIcon,
   Volume2,
 } from "lucide-react";
@@ -21,13 +27,47 @@ import { useLogin } from "../hooks/useAccount";
 import { buildExampleEntries } from "../mock/diaryEntries";
 import { buildStory } from "../mock/stories";
 import type { ChildGender } from "../types";
+import { previewArt } from "../assets/preview";
+import { dotoImage } from "../components/StorybookViewer/doto";
+import { TRIAL_BOOKS_PER_CHILD, TRIAL_MODE } from "../constants/trial";
 
 const NAV_LINKS = [
-  { href: "#diary", label: "하루 기록" },
-  { href: "#book", label: "그림동화" },
-  { href: "#safe", label: "안심 보관" },
+  { href: "#why", label: "하루동화는" },
+  { href: "#lookalike", label: "닮은 주인공" },
+  { href: "#book", label: "미리 읽기" },
+  { href: "#doto", label: "길잡이 도토" },
   { href: "#faq", label: "자주 묻는 질문" },
 ];
+
+// 하루동화가 만드는 세 가지 동화
+const BOOK_KINDS = [
+  {
+    icon: Gift,
+    tone: "bg-blush/60 text-brown",
+    title: "마음을 전하는 교훈 동화",
+    body: "동생과 다툰 날, 처음 혼자 해낸 날. 실제 있었던 일에 '나눔', '용기'처럼 전하고 싶은 마음을 담으면, 잔소리 대신 아이가 스스로 느끼는 이야기가 돼요.",
+  },
+  {
+    icon: BookHeart,
+    tone: "bg-sand-light text-sand-ink",
+    title: "오래 남는 추억 동화",
+    body: "금방 잊혀 버릴 오늘의 작은 순간이 우리 아이가 주인공인 그림책 한 권으로 남아요. 사진첩보다 다정하게, 그날을 기억해요.",
+  },
+  {
+    icon: Volume2,
+    tone: "bg-ocean-light text-ocean-deep",
+    title: "다시 꺼내 읽고 들려주는 동화",
+    body: "잠자리에서 소리 내어 읽어 주고, 몇 년 뒤에도 서재에서 꺼내 다시 펼쳐요. 그때 아이가 했던 대답까지 목소리로 남겨 둘 수 있어요.",
+  },
+];
+
+// 길잡이 다람쥐 도토가 하는 일
+const DOTO_STEPS = [
+  { pose: "hello", icon: Sparkles, title: "반갑게 인사해요", body: "책을 펼치면 아이 이름을 불러 주며 함께 읽자고 말을 걸어요." },
+  { pose: "curious", icon: MessageCircleQuestion, title: "생각을 여는 질문", body: "\"너라면 어떻게 했을까?\" 정답이 없는 질문으로 아이의 생각을 꺼내요." },
+  { pose: "listen", icon: Ear, title: "아이 말에 귀 기울여요", body: "아이가 말로 대답하면 알아듣고, 그 말을 받아 다정하게 맞장구쳐요." },
+  { pose: "bye", icon: Mic, title: "그날의 목소리를 남겨요", body: "보호자가 동의하면 아이의 대답을 녹음으로 모아 두어, 자란 뒤에 다시 들을 수 있어요." },
+] as const;
 
 const SAMPLE_MESSAGE = "친구와 나누면 기쁨이 두 배가 된다는 걸 알려주고 싶어요. 네 것을 기꺼이 내어줄 줄 아는 마음이 참 예뻐.";
 
@@ -36,6 +76,9 @@ export default function IntroPage() {
   const login = useLogin();
   const navigate = useNavigate();
   const ctaTo = isSignedIn ? "/" : "/signup";
+  const ctaLabel = isSignedIn
+    ? TRIAL_MODE ? "체험판으로 가기" : "내 기록 보러 가기"
+    : TRIAL_MODE ? "하루 이야기로 동화 만들어 보기" : "무료로 시작하기";
   const [sampleGender, setSampleGender] = useState<ChildGender>("girl");
 
   const sampleEntry = useMemo(() => buildExampleEntries()[2], []);
@@ -84,7 +127,7 @@ export default function IntroPage() {
               to={ctaTo}
               className="flex min-h-11 items-center rounded-xl bg-brown px-4 text-sm font-semibold text-white transition-colors hover:bg-brown/90"
             >
-              {isSignedIn ? "내 기록으로" : "시작하기"}
+              {isSignedIn ? (TRIAL_MODE ? "체험판으로" : "내 기록으로") : TRIAL_MODE ? "체험하기" : "시작하기"}
             </Link>
           </div>
         </div>
@@ -94,23 +137,28 @@ export default function IntroPage() {
       <section className="relative overflow-hidden">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16 lg:pb-24 lg:pt-20">
           <div className="text-left">
-            <p className="inline-flex items-center gap-2 text-sm font-medium text-sand-ink">
-              하루동화 · 추억을 모아, 동화로
-            </p>
-            <h1 className="mt-5 font-display text-[36px] leading-[1.3] tracking-tight text-brown sm:text-[46px] lg:text-[54px]">
-              하루하루 기록이<br />
-              우리 아이만의<br />
-              그림동화로.
+            {TRIAL_MODE ? (
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-sand-light px-3 py-1 text-sm font-semibold text-sand-ink">
+                <Sparkles size={14} aria-hidden />
+                지금은 무료 체험판 · 하루 이야기 하나로 만들어 보세요
+              </p>
+            ) : (
+              <p className="inline-flex items-center gap-2 text-sm font-medium text-sand-ink">하루동화 · 우리 아이가 주인공인 그림동화</p>
+            )}
+            <h1 className="mt-5 font-display text-[32px] leading-[1.3] tracking-tight text-brown sm:text-[40px] lg:text-[48px]">
+              아이를 닮은 주인공이<br />
+              오늘 있었던 일로<br />
+              동화 속을 걸어요.
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-brown/65 sm:text-lg lg:mx-0">
-              사진 한 장, 짧은 글에 담긴 소중한 추억. 우리 아이가 주인공인 그림동화책으로 만들어 함께 읽어 보세요.
+              아이를 꼭 닮은 캐릭터가 주인공이 되고, 실제로 있었던 하루가 이야기가 돼요. 전하고 싶은 마음은 교훈으로, 지나가 버릴 오늘은 두고두고 꺼내 읽는 추억으로 남겨요.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-start">
               <Link
                 to={ctaTo}
                 className="flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-sand px-7 text-base font-semibold text-brown shadow-sm transition-colors hover:bg-sand-strong sm:w-auto"
               >
-                {isSignedIn ? "내 기록 보러 가기" : "무료로 시작하기"}
+                {ctaLabel}
                 <ArrowRight size={18} aria-hidden />
               </Link>
               {USE_MOCK && !isSignedIn ? (
@@ -153,44 +201,107 @@ export default function IntroPage() {
               </span>
             </a>
             <figcaption className="mt-5 flex justify-between gap-3 text-xs text-brown/60">
-              <span>한 주의 기록으로 만든 그림책</span><a href="#book" className="underline underline-offset-4">펼쳐 보기 →</a>
+              <span>장난감을 나눈 하루로 만든 그림책</span><a href="#book" className="underline underline-offset-4">펼쳐 보기 →</a>
             </figcaption>
           </figure>
         </div>
       </section>
 
-      {/* 세 단계 */}
-      <section className="border-y border-hairline/70 bg-white py-16 sm:py-20">
+      {/* 세 가지 동화 */}
+      <section id="why" className="scroll-mt-16 border-y border-hairline/70 bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <p className="text-sm font-semibold text-sand-ink">이렇게 만들어져요</p>
+          <p className="text-sm font-semibold text-sand-ink">하루동화는</p>
           <h2 className="mt-2 font-book text-3xl font-bold leading-snug text-brown sm:text-4xl">
-            우리 아이의 하루에, 전하고 싶은 마음을 더해요
+            세상에 단 한 권,
+            <br className="sm:hidden" /> 우리 아이 이야기로 만든 그림동화
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-brown/65">
-            아이에게 있었던 일과 <strong className="font-semibold text-brown">부모님이 전하고 싶은 교훈과 메시지</strong>를 자연스럽게 녹여,
-            <strong className="font-semibold text-brown">세상에 하나뿐인 우리 아이의 그림동화</strong>로 만들어요.
+            남의 이야기 속 주인공이 아니라, <strong className="font-semibold text-brown">아이를 닮은 캐릭터</strong>가{" "}
+            <strong className="font-semibold text-brown">아이가 실제로 겪은 하루</strong>를 살아가요. 그래서 아이는 책 속에서 자기를 알아보고, 이야기에 더 깊이 빠져들어요.
           </p>
-          <ol className="mt-12 grid gap-6 md:grid-cols-3">
+          <ul className="mt-12 grid gap-5 md:grid-cols-3">
+            {BOOK_KINDS.map(({ icon: Icon, tone, title, body }) => (
+              <li key={title} className="rounded-2xl border border-hairline bg-canvas p-6">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${tone}`}>
+                  <Icon size={22} aria-hidden />
+                </span>
+                <h3 className="mt-5 text-lg font-bold text-brown">{title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-brown/60">{body}</p>
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="mt-16 text-sm font-semibold text-sand-ink">이렇게 만들어져요</h3>
+          <ol className="mt-4 grid gap-6 md:grid-cols-3">
             {[
               {
-                title: "이야기가 될 하루를 남겨요",
-                body: "친구와 다툰 날, 처음 혼자 도전한 날. 사진과 짧은 글로 남긴 아이의 경험이 동화의 소재가 돼요.",
+                title: "아이를 닮은 주인공을 만들어요",
+                body: "아이 사진 한 장으로 아이를 꼭 닮은 그림책 캐릭터를 그려요. 마음에 드는 그림체를 고르면 모든 동화의 주인공이 돼요.",
               },
               {
-                title: "전하고 싶은 교훈과 메시지를 골라요",
-                body: "용기, 나눔, 정직처럼 알려주고 싶은 가치를 고르고, ‘실수해도 괜찮아’처럼 아이에게 건네고 싶은 마음을 적어요.",
+                title: "있었던 일과 전하고 싶은 마음을 남겨요",
+                body: "오늘 있었던 일을 두세 문장으로 적고, '용기', '배려'처럼 담고 싶은 마음 카드를 골라요. 하루도, 일주일도 한 권이 돼요.",
               },
               {
-                title: "마음이 녹아든 동화를 함께 읽어요",
-                body: "아이에게 있었던 일에 부모님이 전하고 싶은 마음이 자연스럽게 녹아들어요. 세상에 하나뿐인, 우리 아이가 주인공인 그림동화를 함께 읽어 보세요.",
+                title: "함께 읽고, 듣고, 오래 간직해요",
+                body: "6장면의 그림동화가 완성되면 소리 내어 읽어 주고, 도토의 질문에 아이와 이야기 나눠요. 책은 서재에 차곡차곡 쌓여요.",
               },
             ].map((step, i) => (
               <li key={step.title} className="border-t border-hairline pt-6">
                 <div className="py-2 pr-5">
                   <p className="font-book text-3xl text-sand-ink">{String(i + 1).padStart(2, "0")}</p>
-                  <h3 className={`mt-2 text-lg font-bold ${i === 1 ? "text-sand-ink" : "text-brown"}`}>{step.title}</h3>
+                  <h4 className="mt-2 text-lg font-bold text-brown">{step.title}</h4>
                   <p className="mt-2 text-[15px] leading-relaxed text-brown/60">{step.body}</p>
                 </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 닮은 주인공 */}
+      <section id="lookalike" className="scroll-mt-16 py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <p className="flex items-center gap-2 text-sm font-semibold text-sand-ink">
+            닮은 주인공
+            {TRIAL_MODE && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-sand-light px-2.5 py-0.5 text-xs">
+                <Lock size={11} aria-hidden />
+                정식 버전에서 열려요
+              </span>
+            )}
+          </p>
+          <h2 className="mt-2 font-book text-3xl font-bold leading-snug text-brown sm:text-4xl">
+            사진 한 장이면, 아이가 책 속으로 들어가요
+          </h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-brown/65">
+            아이 사진을 올리면 아이를 닮은 캐릭터를 세 가지 그림체로 그려 드려요. 부모님이 고른 캐릭터가 이후 모든 동화의 주인공이 되고, 사진은 캐릭터를 그린 직후 바로 지워요.
+            {TRIAL_MODE && " 체험판에서는 기본 캐릭터 서아·도윤이가 주인공을 맡아요."}
+          </p>
+          <ol className="mx-auto mt-12 grid max-w-4xl items-center gap-4 sm:grid-cols-[1fr_auto_1fr_auto_1fr]">
+            {[
+              { label: "① 사진 한 장", src: previewArt.photo, fit: "object-cover", alt: "예시 사진" },
+              { label: "② 닮은 캐릭터", src: previewArt.character ?? characterArt.girl.full, fit: "object-contain p-3", alt: "사진을 닮게 그린 캐릭터" },
+              { label: "③ 주인공이 된 동화", src: previewArt.book ?? sampleBook.coverImageUrl, fit: "object-cover", alt: "닮은 캐릭터가 주인공인 동화" },
+            ].map((item, i) => (
+              <li key={item.label} className="contents">
+                {i > 0 && (
+                  <span aria-hidden className="flex justify-center text-2xl text-sand">
+                    <span className="hidden sm:inline">→</span>
+                    <span className="sm:hidden">↓</span>
+                  </span>
+                )}
+                <figure>
+                  {item.src ? (
+                    <img src={item.src} alt={item.alt} loading="lazy" className={`aspect-[3/4] w-full rounded-2xl bg-sand-light ${item.fit}`} />
+                  ) : (
+                    <span className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-sand-soft bg-paper text-sm text-brown/45">
+                      <Camera size={28} aria-hidden />
+                      아이 사진
+                    </span>
+                  )}
+                  <figcaption className="mt-2 text-center text-sm font-semibold text-brown">{item.label}</figcaption>
+                </figure>
               </li>
             ))}
           </ol>
@@ -201,7 +312,15 @@ export default function IntroPage() {
       <section id="diary" className="scroll-mt-20 py-16 sm:py-24">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <p className="text-sm font-semibold text-sand-ink">하루 기록</p>
+            <p className="flex items-center gap-2 text-sm font-semibold text-sand-ink">
+              하루 기록
+              {TRIAL_MODE && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-sand-light px-2.5 py-0.5 text-xs">
+                  <Lock size={11} aria-hidden />
+                  정식 버전에서 열려요
+                </span>
+              )}
+            </p>
             <h2 className="mt-2 font-book text-3xl font-bold leading-snug text-brown sm:text-4xl">
               사진 한 장부터 시작하는
               <br />
@@ -279,6 +398,56 @@ export default function IntroPage() {
         </div>
       </section>
 
+      {/* 길잡이 도토 */}
+      <section id="doto" className="scroll-mt-16 py-16 sm:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+          <div className="text-center lg:text-left">
+            <img src={dotoImage("hello")} alt="책갈피 다람쥐 도토" className="mx-auto h-48 w-auto drop-shadow-sm lg:mx-0" />
+            <p className="mt-6 text-sm font-semibold text-sand-ink">길잡이 도토</p>
+            <h2 className="mt-2 font-book text-3xl font-bold leading-snug text-brown sm:text-4xl">
+              책장 사이에 사는
+              <br />
+              다람쥐 친구, 도토
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-brown/65">
+              도토는 동화를 함께 읽는 길잡이예요. 읽어 주기만 하는 책이 아니라, 아이가 이야기에 대해 말하고 생각하게 도와요. 정답을 고르게 하거나 점수를 매기지 않아요. 아이가 한 말을 그대로 반가워해요.
+            </p>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {DOTO_STEPS.map(({ pose, icon: Icon, title, body }) => (
+              <li key={title} className="flex gap-4 rounded-2xl border border-hairline bg-white p-5">
+                <img src={dotoImage(pose)} alt="" loading="lazy" className="h-12 w-12 shrink-0 object-contain" />
+                <div>
+                  <p className="flex items-center gap-1.5 font-semibold text-brown">
+                    <Icon size={16} className="text-sand-ink" aria-hidden />
+                    {title}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-brown/60">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {TRIAL_MODE && (
+          <div className="mx-auto mt-16 max-w-3xl px-4 sm:px-6">
+            <div className="rounded-2xl bg-brown px-6 py-8 text-center text-white sm:px-10">
+              <p className="text-sm font-semibold text-sand-soft">무료 체험판</p>
+              <h3 className="mt-2 font-book text-2xl font-bold leading-snug sm:text-3xl">오늘 있었던 일, 지금 동화로 만들어 보세요</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-white/75">
+                가입하고 두세 문장만 적으면 2~3분 안에 6장면 그림동화가 완성돼요. 아이 한 명당 {TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있고, 다 읽은 뒤 짧은 설문에 답해 주시면 정식 버전에 꼭 반영할게요.
+              </p>
+              <Link
+                to={ctaTo}
+                className="mt-6 inline-flex min-h-14 items-center gap-2 rounded-lg bg-sand px-7 font-semibold text-brown hover:bg-sand-strong"
+              >
+                {ctaLabel}
+                <ArrowRight size={18} aria-hidden />
+              </Link>
+            </div>
+          </div>
+        )}
+      </section>
+
       {/* 안심 */}
       <section id="safe" className="scroll-mt-16 border-y border-hairline/70 bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -338,13 +507,15 @@ export default function IntroPage() {
               <br />
               내일의 그림책이 돼요
             </h2>
-            <p className="mt-3 text-base text-brown/65">잊고 싶지 않은 우리 아이의 하루를 지금 남겨 보세요.</p>
+            <p className="mt-3 text-base text-brown/65">
+              {TRIAL_MODE ? "오늘 있었던 일 하나로, 우리 아이 첫 그림동화를 만들어 보세요." : "잊고 싶지 않은 우리 아이의 하루를 지금 남겨 보세요."}
+            </p>
             <Link
               to={ctaTo}
               className="mt-7 inline-flex min-h-14 items-center gap-2 rounded-lg bg-brown px-7 text-base font-semibold text-white transition-colors hover:bg-brown/90"
             >
               <ArrowRight size={18} aria-hidden />
-              {isSignedIn ? "오늘 기록하러 가기" : "무료로 시작하기"}
+              {ctaLabel}
             </Link>
           </div>
           <img src={brandArt.momReading} alt="" loading="lazy" className="mx-auto w-full max-w-lg mix-blend-multiply soft-edges" />
@@ -358,10 +529,10 @@ export default function IntroPage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-brown/50 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <Brand to="/intro" size="sm" />
-            <p className="mt-2">우리 아이의 하루가, 한 권의 동화로.</p>
+            <p className="mt-2">우리 아이를 닮은 주인공, 우리 아이의 하루로 만든 동화.</p>
           </div>
           <div className="text-xs leading-relaxed sm:text-right">
-            {USE_MOCK && <p className="font-semibold text-sand-ink">지금 보고 계신 화면은 체험 버전이에요.</p>}
+            {(USE_MOCK || TRIAL_MODE) && <p className="font-semibold text-sand-ink">지금 보고 계신 화면은 체험 버전이에요.</p>}
             <p>© {new Date().getFullYear()} 하루동화</p>
             <a href="/licenses/README.txt" target="_blank" rel="noreferrer" className="mt-2 inline-block underline underline-offset-4">폰트·아이콘 라이선스</a>
           </div>
@@ -371,22 +542,36 @@ export default function IntroPage() {
   );
 }
 
+const TRIAL_FAQS = TRIAL_MODE
+  ? [
+      {
+        q: "체험판에서는 무엇을 해 볼 수 있나요?",
+        a: `오늘 있었던 일 하나를 적으면 기본 캐릭터(서아·도윤)가 주인공인 6장면 그림동화를 만들어 드려요. 도토와 함께 읽고 소리 내어 읽어 주기도 들어 볼 수 있어요. 아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있어요.`,
+      },
+      {
+        q: "아이를 닮은 캐릭터는 언제 만들 수 있나요?",
+        a: "닮은 캐릭터, 하루하루 쌓는 기록, 여러 날을 엮은 동화, 동화 서재는 정식 버전에서 열려요. 설문에서 출시 소식 받기를 고르시면 가장 먼저 알려 드릴게요.",
+      },
+    ]
+  : [];
+
 const FAQS = [
+  ...TRIAL_FAQS,
   {
     q: "매일 길게 써야 하나요?",
-    a: "아니요. 사진 한 장이나 한 줄이면 충분해요. 바쁜 날은 건너뛰어도 괜찮고, 지난 날짜에도 언제든 기록할 수 있어요.",
+    a: "아니요. 두세 문장이면 충분해요. 하루 한 가지 일만으로도 동화 한 권이 되고, 바쁜 날은 건너뛰어도 괜찮아요.",
   },
   {
     q: "그림동화는 어떻게 만들어지나요?",
-    a: "기간을 고르고 아이에게 전하고 싶은 마음을 적으면, 그 마음을 중심 줄거리로 삼고 기록 속 일화를 소재로 엮어 6장면의 그림책을 만들어요. 마지막 장에는 적어 주신 마음이 편지로 실려요.",
+    a: "아이에게 실제로 있었던 일을 소재로, 고르신 마음 카드(용기, 나눔, 정직 등)를 이야기의 중심에 두고 AI가 6장면의 글과 그림을 지어요. 아이 나이에 맞춰 문장 길이와 낱말을 고르고, 교훈은 가르치듯 말하지 않고 이야기 속에서 스스로 느끼게 해요.",
   },
   {
     q: "아이 사진이 그대로 동화 캐릭터가 되나요?",
     a: "사진을 그대로 쓰지 않아요. 아이 사진 한 장으로 아이를 닮은 그림책 캐릭터를 세 가지 화풍으로 그리고, 마음에 드는 하나를 골라 주인공으로 써요. 사진은 캐릭터를 그린 직후 지우고, 만든 캐릭터는 설정에서 언제든 바꿀 수 있어요.",
   },
   {
-    q: "기록이 얼마나 있어야 동화를 만들 수 있나요?",
-    a: "고른 기간(최대 31일)에 기록이 하나라도 있으면 만들 수 있어요. 기록이 많을수록 이야기 속 장면이 풍부해져요.",
+    q: "도토는 아이 대답을 어떻게 하나요?",
+    a: "아이가 말로 대답하면 글로 받아 적고, 그 말에 맞춰 짧게 맞장구쳐요. 정답이나 칭찬·평가를 하지 않고, 걱정되는 이야기가 나오면 캐묻지 않고 부모님과 함께 이야기해 보자고 건네요. 녹음은 보호자가 동의했을 때만 남겨요.",
   },
   {
     q: "올린 사진과 기록은 안전하게 저장되나요?",

@@ -1,6 +1,6 @@
 // 목업 API가 쓰는 localStorage 저장소. 새로고침해도 데이터가 유지된다.
 import { ApiError } from "../client";
-import type { CharacterJob, CharacterMode, StyleCharacterMode, ChildAppearance, ChildGender, ChildProfile, DiaryDecoration, Weather, StoryMode, StoryReaction } from "../../types";
+import type { CharacterJob, CharacterMode, StyleCharacterMode, ChildAppearance, ChildGender, ChildProfile, DiaryDecoration, Weather, StoryMode, StoryReaction, Survey } from "../../types";
 
 const DB_KEY = "harudonghwa.mock.db.v2";
 
@@ -112,6 +112,7 @@ export interface MockDb {
   diaries: MockDiary[];
   photos: MockPhoto[];
   storybooks: MockStorybook[];
+  surveys?: Survey[];
 }
 
 function emptyDb(): MockDb {

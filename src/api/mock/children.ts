@@ -3,6 +3,7 @@ import type { CharacterJob, CharacterStatus, CharacterVersion, Child, ChildAppea
 import { characterArt } from "../../assets/art";
 import { loadDb, newId, saveDb, type MockCharacterJob, type MockChild } from "./db";
 import { fail, requireChild, requireUser, simulateNetwork } from "./util";
+import { TRIAL_MODE } from "../../constants/trial";
 
 const STYLE_MODES: StyleCharacterMode[] = ["vlm", "facestyle", "flux"];
 const isStyleMode = (mode: string): mode is StyleCharacterMode => (STYLE_MODES as string[]).includes(mode);
@@ -285,6 +286,9 @@ export const mockChildrenApi: ChildrenApi = {
 
   async createCharacter(childId, input) {
     await simulateNetwork();
+    if (TRIAL_MODE) {
+      fail(403, "TRIAL_LOCKED", "아이를 닮은 캐릭터는 정식 버전에서 만들 수 있어요. 체험판은 기본 캐릭터로 만들어요.");
+    }
     const mode = input?.mode ?? "appearance";
     // 그림은 먼저 만들어 둔다. 세 요청이 함께 와도, 아래의 읽기→고치기→저장이 기다림 없이 이어져 서로 덮어쓰지 않는다.
     const gender = requireChild(childId).gender;

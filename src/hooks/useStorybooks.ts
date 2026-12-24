@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type CreateStorybookInput, type StorybookFeedbackInput } from "../api";
-import type { Storybook, StorybookStatus } from "../types";
+import type { Storybook, StorybookStatus, SurveyAnswers } from "../types";
 import { queryKeys } from "./queryKeys";
 
 const isInProgress = (status: StorybookStatus) => status === "queued" || status === "processing";
@@ -114,4 +114,20 @@ export function useSaveStorybookFeedback(id: string) {
 
 export function useMarkStorybookRead(id: string) {
   return useMutation({ mutationFn: () => api.markStorybookRead(id) });
+}
+
+export function useSurvey(storybookId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ["survey", storybookId ?? ""],
+    queryFn: () => api.getSurvey(storybookId!),
+    enabled: !!storybookId && enabled,
+  });
+}
+
+export function useSaveSurvey(storybookId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (answers: SurveyAnswers) => api.saveSurvey(storybookId, answers),
+    onSuccess: (survey) => queryClient.setQueryData(["survey", storybookId], survey),
+  });
 }

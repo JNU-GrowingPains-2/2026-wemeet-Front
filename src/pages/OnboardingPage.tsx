@@ -13,6 +13,7 @@ import { MAX_CHILD_AGE } from "../constants/childAppearance";
 import type { ChildGender, ChildProfile } from "../types";
 import { EMPTY_PROFILE, isProfileEmpty } from "../utils/childProfile";
 import { formatDate, todayString } from "../utils/date";
+import { TRIAL_MODE } from "../constants/trial";
 import { nameForms } from "../utils/korean";
 
 const STEPS = ["주인공", "어떤 아이"] as const;
@@ -48,6 +49,9 @@ export default function OnboardingPage() {
       ? `만 ${MAX_CHILD_AGE}세 이하 아이의 생일을 골라 주세요.`
       : undefined;
 
+  // 체험판은 기본 캐릭터(서아·도윤)로 그리므로 주인공 모습을 꼭 골라야 한다.
+  const genderError = TRIAL_MODE && !gender ? "동화 속 주인공 모습을 골라 주세요." : undefined;
+
   const go = (next: 1 | 2) => {
     setStep(next);
     window.scrollTo({ top: 0 });
@@ -56,7 +60,7 @@ export default function OnboardingPage() {
   const goNext = (e: FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    if (nameError || birthError) return;
+    if (nameError || birthError || genderError) return;
     go(2);
   };
 
@@ -69,7 +73,7 @@ export default function OnboardingPage() {
         gender,
         profile: withProfile && !isProfileEmpty(profile) ? profile : null,
       },
-      { onSuccess: () => navigate("/character", { replace: true }) },
+      { onSuccess: () => navigate(TRIAL_MODE ? "/" : "/character", { replace: true }) },
     );
   };
 
@@ -113,7 +117,7 @@ export default function OnboardingPage() {
         )}
         <div className="mt-7 flex flex-col gap-2">
           <Button size="lg" loading={createChild.isPending} className="w-full" onClick={() => finish(true)}>
-            다음: 사진으로 캐릭터 만들기
+            {TRIAL_MODE ? "다음: 동화 만들러 가기" : "다음: 사진으로 캐릭터 만들기"}
           </Button>
           <div className="flex gap-2">
             {backButton(1)}
@@ -145,6 +149,11 @@ export default function OnboardingPage() {
           error={submitted ? nameError : undefined}
         />
         <GenderChoice value={gender} onChange={setGender} />
+        {submitted && genderError && (
+          <p className="-mt-2 text-sm text-error" role="alert">
+            {genderError}
+          </p>
+        )}
         <TextField
           label="생일"
           type="date"

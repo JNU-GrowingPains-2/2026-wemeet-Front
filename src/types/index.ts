@@ -156,6 +156,23 @@ export interface DotoVoiceLine {
 export type StoryMode = "daily" | "fantasy";
 export type StoryReaction = "loved" | "liked" | "meh";
 
+// 체험판 설문. 모두 고르지 않아도 된다.
+export type SurveyFeature = "lookalike_character" | "real_episode" | "lesson" | "doto" | "narration" | "keepsake";
+export type SurveyPrice = "free_only" | "under_1000" | "1000_3000" | "3000_5000" | "over_5000";
+export interface SurveyAnswers {
+  satisfaction: number | null;
+  childReaction: "loved" | "liked" | "meh" | "not_read" | null;
+  wouldUse: "yes" | "maybe" | "no" | null;
+  wantedFeatures: SurveyFeature[];
+  price: SurveyPrice | null;
+  comment: string | null;
+  notifyLaunch: boolean;
+}
+export interface Survey extends SurveyAnswers {
+  storybookId: string;
+  updatedAt: string;
+}
+
 export interface StorybookSummary {
   id: string;
   childId: string;

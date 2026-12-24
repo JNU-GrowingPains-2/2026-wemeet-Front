@@ -27,6 +27,8 @@ import type { Storybook, StoryReaction } from "../types";
 import { formatPeriod, todayString } from "../utils/date";
 import { possessive } from "../utils/korean";
 import type { StorybookDraft } from "./StorybookNewPage";
+import TrialSurvey from "../components/Trial/TrialSurvey";
+import { TRIAL_MODE } from "../constants/trial";
 
 const STEPS = [
   { key: "queued", label: "기록 읽기", detail: "고른 기간의 사진과 글을 살펴봐요" },
@@ -387,8 +389,14 @@ export default function StorybookDetailPage() {
             <p className="mx-auto -mt-2 max-w-5xl text-center text-xs text-brown/45">
               이 동화의 글과 그림, 읽어 주기와 도토의 목소리는 AI로 만들었어요.
             </p>
-            <ReadingTools book={b} />
-            <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+            {TRIAL_MODE ? (
+              <div className="mx-auto w-full max-w-2xl">
+                <TrialSurvey storybookId={b.id} />
+              </div>
+            ) : (
+              <ReadingTools book={b} />
+            )}
+            <div className={["mx-auto grid gap-6", TRIAL_MODE ? "max-w-2xl" : "max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]"].join(" ")}>
               <section className="rounded-xl bg-sand-light p-6">
                 <p className="text-xs font-semibold tracking-wider text-sand-ink">이 동화에 담은 마음</p>
                 {b.parentMessage ? (
@@ -404,7 +412,7 @@ export default function StorybookDetailPage() {
                   </p>
                 )}
               </section>
-              <OriginEntries book={b} />
+              {!TRIAL_MODE && <OriginEntries book={b} />}
             </div>
             {USE_MOCK && (
               <p className="text-center text-xs text-brown/45">체험 버전에서는 미리 그려 둔 삽화로 동화를 보여드려요.</p>
@@ -413,14 +421,23 @@ export default function StorybookDetailPage() {
         )}
 
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-2 border-t border-hairline pt-6 sm:flex-row sm:justify-center">
-          <Button variant="secondary" onClick={goNewWithSameSettings}>
-            <CopyPlus size={16} aria-hidden />
-            같은 마음으로 새 동화 만들기
-          </Button>
-          <Button variant="ghost" onClick={() => navigate(`/diary/${todayString()}`)}>
-            <PenLine size={16} aria-hidden />
-            오늘 기록 남기기
-          </Button>
+          {TRIAL_MODE ? (
+            <Button variant="secondary" onClick={() => navigate("/")}>
+              <CopyPlus size={16} aria-hidden />
+              체험판 처음으로
+            </Button>
+          ) : (
+            <>
+              <Button variant="secondary" onClick={goNewWithSameSettings}>
+                <CopyPlus size={16} aria-hidden />
+                같은 마음으로 새 동화 만들기
+              </Button>
+              <Button variant="ghost" onClick={() => navigate(`/diary/${todayString()}`)}>
+                <PenLine size={16} aria-hidden />
+                오늘 기록 남기기
+              </Button>
+            </>
+          )}
           <Button variant="ghost" onClick={() => setConfirmDelete(true)} className="text-error hover:bg-error-light hover:text-error">
             <Trash2 size={16} aria-hidden />
             동화 삭제

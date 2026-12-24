@@ -1,4 +1,4 @@
-import type { StoryReadiness, Storybook, StorybookOptions, StorybookSummary } from "../types";
+import type { StoryReadiness, Storybook, StorybookOptions, StorybookSummary, Survey, SurveyAnswers } from "../types";
 import { request } from "./client";
 import type { CreateStorybookInput, StorybookFeedbackInput } from "./types";
 
@@ -32,6 +32,11 @@ export const storybooksApi = {
     request<Storybook>("PUT", `/storybooks/${id}/feedback`, { body: input }),
   markStorybookRead: (id: string) =>
     request<{ readCount: number }>("POST", `/storybooks/${id}/read`),
+  // 체험판 설문. 아직 답하지 않았으면 null(204).
+  getSurvey: async (id: string): Promise<Survey | null> =>
+    (await request<Survey | undefined>("GET", `/storybooks/${id}/survey`)) ?? null,
+  saveSurvey: (id: string, answers: SurveyAnswers) =>
+    request<Survey>("PUT", `/storybooks/${id}/survey`, { body: answers }),
 };
 
 export type StorybooksApi = typeof storybooksApi;
