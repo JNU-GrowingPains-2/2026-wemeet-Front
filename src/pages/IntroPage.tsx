@@ -52,7 +52,7 @@ const BOOK_KINDS = [
     icon: BookHeart,
     tone: "bg-sand-light text-sand-ink",
     title: "오래 남는 추억 동화",
-    body: "금방 잊혀 버릴 오늘의 작은 순간이 우리 아이가 주인공인 그림책 한 권으로 남아요. 사진첩보다 다정하게, 그날을 기억해요.",
+    body: "금방 잊혀 버릴 작은 순간들이 우리 아이가 주인공인 그림책 한 권으로 남아요. 사진첩보다 다정하게, 그때를 기억해요.",
   },
   {
     icon: Volume2,
@@ -67,7 +67,7 @@ const DOTO_STEPS = [
   { pose: "hello", icon: Sparkles, title: "반갑게 인사해요", body: "책을 펼치면 아이 이름을 불러 주며 함께 읽자고 말을 걸어요." },
   { pose: "curious", icon: MessageCircleQuestion, title: "생각을 여는 질문", body: "\"너라면 어떻게 했을까?\" 정답이 없는 질문으로 아이의 생각을 꺼내요." },
   { pose: "listen", icon: Ear, title: "아이 말에 귀 기울여요", body: "아이가 말로 대답하면 알아듣고, 그 말을 받아 다정하게 맞장구쳐요." },
-  { pose: "bye", icon: Mic, title: "그날의 목소리를 남겨요", body: "보호자가 동의하면 아이의 대답을 녹음으로 모아 두어, 자란 뒤에 다시 들을 수 있어요." },
+  { pose: "bye", icon: Mic, title: "그때의 목소리를 남겨요", body: "보호자가 동의하면 아이의 대답을 녹음으로 모아 두어, 자란 뒤에 다시 들을 수 있어요." },
 ] as const;
 
 const SAMPLE_MESSAGE = "친구와 나누면 기쁨이 두 배가 된다는 걸 알려주고 싶어요. 네 것을 기꺼이 내어줄 줄 아는 마음이 참 예뻐.";
@@ -152,7 +152,7 @@ export default function IntroPage() {
               동화 속을 걸어요.
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-brown/65 sm:text-lg lg:mx-0">
-              아이를 꼭 닮은 캐릭터가 주인공이 되고, 실제로 있었던 하루가 이야기가 돼요. 전하고 싶은 마음은 교훈으로, 지나가 버릴 오늘은 두고두고 꺼내 읽는 추억으로 남겨요.
+              아이를 꼭 닮은 캐릭터가 주인공이 되고, 하루하루 남긴 기록이 쌓여 하나뿐인 동화가 돼요. 그때 없었던 깨달음도 동화 속에서 전하고, 금방 지나갈 순간들은 두고두고 꺼내 읽는 추억으로 남겨요.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-start">
               <Link
@@ -202,7 +202,7 @@ export default function IntroPage() {
               </span>
             </a>
             <figcaption className="mt-5 flex justify-between gap-3 text-xs text-brown/60">
-              <span>장난감을 나눈 하루로 만든 그림책</span><a href="#book" className="underline underline-offset-4">펼쳐 보기 →</a>
+              <span>장난감을 나눈 일로 만든 그림책</span><a href="#book" className="underline underline-offset-4">펼쳐 보기 →</a>
             </figcaption>
           </figure>
         </div>
@@ -241,7 +241,7 @@ export default function IntroPage() {
               },
               {
                 title: "있었던 일과 전하고 싶은 마음을 남겨요",
-                body: "있었던 일을 있는 그대로 두세 문장 적고, '용기', '기다림'처럼 일깨워 주고 싶은 마음 카드를 골라요. 그날엔 없던 깨달음도 주인공이 동화 속에서 얻어요. 하루도, 일주일의 기록도 한 권이 돼요.",
+                body: "있었던 일을 있는 그대로 남기고, '사과', '기다림'처럼 일깨워 주고 싶은 마음 카드를 골라요. 그때엔 없던 깨달음도 주인공이 동화 속에서 얻어요. 하루하루 쌓인 기록이 한 권이 돼요.",
               },
               {
                 title: "함께 읽고, 듣고, 오래 간직해요",
@@ -318,7 +318,7 @@ export default function IntroPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
           <div>
             <p className="flex items-center gap-2 text-sm font-semibold text-sand-ink">
-              하루 기록
+              하루하루 기록
               {TRIAL_MODE && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-sand-light px-2.5 py-0.5 text-xs">
                   <Lock size={11} aria-hidden />
@@ -368,7 +368,7 @@ export default function IntroPage() {
           <div className="text-left">
             <p className="text-sm font-semibold text-sand-ink">그림동화 미리 읽기</p>
             <h2 className="mt-2 font-book text-3xl font-bold leading-snug text-brown sm:text-4xl">
-              친구에게 장난감을 빌려준 하루가
+              친구에게 장난감을 빌려준 일이
               <br className="hidden sm:block" /> 이런 그림책이 됐어요
             </h2>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-brown/65">
@@ -437,7 +437,7 @@ export default function IntroPage() {
           <div className="mx-auto mt-16 max-w-3xl px-4 sm:px-6">
             <div className="rounded-2xl bg-brown px-6 py-8 text-center text-white sm:px-10">
               <p className="text-sm font-semibold text-sand-soft">곧 정식 출시 · 먼저 써 볼 부모님을 찾아요</p>
-              <h3 className="mt-2 font-book text-2xl font-bold leading-snug sm:text-3xl">우리 아이를 닮은 주인공으로, 오늘을 동화로</h3>
+              <h3 className="mt-2 font-book text-2xl font-bold leading-snug sm:text-3xl">우리 아이를 닮은 주인공으로, 하나뿐인 동화를</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-white/75">
                 사진 한 장으로 아이를 닮은 캐릭터를 만들고, 두세 문장만 적으면 1~2분 안에 6장면 그림동화가 완성돼요. {TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드리고," : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있고,`} 좋았던 점도 아쉬운 점도 솔직하게 들려주세요. 보내 주신 의견은 정식 버전에 그대로 반영할게요.
               </p>
@@ -508,12 +508,12 @@ export default function IntroPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-6 overflow-hidden rounded-xl bg-sand-light px-6 pt-10 sm:px-12 lg:grid-cols-[1fr_1fr] lg:pt-0">
           <div className="text-center lg:py-14 lg:text-left">
             <h2 className="font-book text-3xl font-bold leading-snug text-brown sm:text-4xl">
-              오늘의 작은 순간이
+              하루하루 쌓여,
               <br />
-              내일의 그림책이 돼요
+              아이가 주인공인 하나뿐인 동화로
             </h2>
             <p className="mt-3 text-base text-brown/65">
-              {TRIAL_MODE ? "아이에게 있었던 일 하나로, 우리 아이 첫 그림동화를 만들어 보세요." : "잊고 싶지 않은 우리 아이의 하루를 지금 남겨 보세요."}
+              {TRIAL_MODE ? "아이에게 있었던 일 하나로, 우리 아이 첫 그림동화를 만들어 보세요." : "잊고 싶지 않은 우리 아이의 순간들을 지금 남겨 보세요."}
             </p>
             <Link
               to={ctaTo}
@@ -534,7 +534,7 @@ export default function IntroPage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-brown/50 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <Brand to="/intro" size="sm" />
-            <p className="mt-2">우리 아이를 닮은 주인공, 우리 아이의 하루로 만든 동화.</p>
+            <p className="mt-2">하루하루 쌓여, 아이가 주인공인 하나뿐인 동화로.</p>
           </div>
           <div className="text-xs leading-relaxed sm:text-right">
             {(USE_MOCK || TRIAL_MODE) && <p className="font-semibold text-sand-ink">지금 보고 계신 화면은 체험 버전이에요.</p>}

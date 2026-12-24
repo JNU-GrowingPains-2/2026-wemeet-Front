@@ -81,7 +81,7 @@ export default function TrialHomePage() {
         <div className="flex items-end gap-4">
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-bold leading-snug text-brown sm:text-3xl">
-              {forms.의} 하루가
+              {forms.의} 이야기가
               <br />
               그림동화가 돼요
             </h1>
@@ -132,8 +132,8 @@ export default function TrialHomePage() {
           <section>
             <h2 className="mb-1 text-lg font-bold text-brown">1. 아이에게 어떤 일이 있었나요?</h2>
             <p className="mb-3 text-sm text-brown/60">
-              누가, 어디서, 무엇을 했는지 있었던 그대로 두세 문장이면 충분해요. 꼭 오늘 일이 아니어도 괜찮아요.
-              {TRIAL_BOOKS_PER_CHILD === 1 && " 체험판은 한 권만 만들 수 있으니, 아이와 꼭 함께 읽고 싶은 하루를 골라 주세요."}
+              누가, 어디서, 무엇을 했는지 있었던 그대로 두세 문장이면 충분해요. 언제 있었던 일이든 괜찮아요.
+              {TRIAL_BOOKS_PER_CHILD === 1 && " 체험판은 한 권만 만들 수 있으니, 아이와 꼭 함께 읽고 싶은 이야기를 골라 주세요."}
             </p>
             <textarea
               value={text}
@@ -168,7 +168,7 @@ export default function TrialHomePage() {
 
           <section>
             <h2 className="mb-1 text-lg font-bold text-brown">2. 동화에 담고 싶은 마음이 있나요? <span className="text-sm font-medium text-brown/45">(골라도, 안 골라도 돼요)</span></h2>
-            <p className="mb-4 text-sm text-brown/60">그날엔 없었던 깨달음이어도 괜찮아요. 고른 마음을 주인공이 이야기 속에서 스스로 깨달아요. 두 장까지 고를 수 있어요.</p>
+            <p className="mb-4 text-sm text-brown/60">그때엔 없었던 깨달음이어도 괜찮아요. 고른 마음을 주인공이 이야기 속에서 스스로 깨달아요. 두 장까지 고를 수 있어요.</p>
             <LessonCardDeck value={lessons} onChange={setLessons} />
           </section>
 
