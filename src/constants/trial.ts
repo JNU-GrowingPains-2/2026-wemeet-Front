@@ -30,11 +30,19 @@ export const LOCKED_FEATURES = {
 
 export type LockedFeature = keyof typeof LOCKED_FEATURES;
 
+// 설문에서 고르는 정식 버전 기능
 export const SURVEY_FEATURES: { value: SurveyFeature; label: string }[] = [
-  { value: "lookalike_character", label: "아이를 닮은 주인공" },
-  { value: "real_episode", label: "실제 있었던 일로 만든 이야기" },
-  { value: "lesson", label: "교훈·메시지를 담은 동화" },
-  { value: "doto", label: "도토와 묻고 답하며 읽기" },
-  { value: "narration", label: "소리 내어 읽어 주기" },
-  { value: "keepsake", label: "추억으로 오래 남겨 두기" },
+  { value: "period_book", label: "기간 동화" },
+  { value: "doto", label: "도토와 읽기" },
+  { value: "narration", label: "읽어 주기" },
+  { value: "library", label: "서재" },
+  { value: "print_book", label: "실물 그림책" },
 ];
+
+// 설문의 '끌리는 방식' 가격. 아직 정하지 않은 것은 null 로 두고 "가격 미정"으로 보인다.
+export const PLAN_PRICES = {
+  perBook: "권당 2,900원",
+  subscription: "월 9,900원",
+  subscriptionBooks: 4,
+  print: null as string | null,
+};

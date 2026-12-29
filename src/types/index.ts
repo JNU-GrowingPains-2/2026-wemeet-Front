@@ -157,15 +157,26 @@ export type StoryMode = "daily" | "fantasy";
 export type StoryReaction = "loved" | "liked" | "meh";
 
 // 체험판 설문. 모두 고르지 않아도 된다.
-export type SurveyFeature = "lookalike_character" | "real_episode" | "lesson" | "doto" | "narration" | "keepsake";
-export type SurveyPrice = "free_only" | "under_1000" | "1000_3000" | "3000_5000" | "over_5000";
+export type SurveyFeature =
+  | "lookalike_character"
+  | "real_episode"
+  | "lesson"
+  | "doto"
+  | "narration"
+  | "keepsake"
+  | "period_book"
+  | "library"
+  | "print_book";
 export interface SurveyAnswers {
   satisfaction: number | null;
+  characterRating: "love" | "like" | "okay" | "meh" | "default" | null;
+  storyFit: "good" | "bit_off" | "very_off" | null;
   childReaction: "loved" | "liked" | "meh" | "not_read" | null;
-  wouldUse: "yes" | "maybe" | "no" | null;
   wantedFeatures: SurveyFeature[];
-  price: SurveyPrice | null;
+  booksPerMonth: "one" | "two_four" | "weekly" | "unsure" | null;
+  preferredPlan: "free" | "per_book" | "subscription" | "print" | null;
   comment: string | null;
+  // 정식 출시 때 먼저 써 보기(첫 동화 3권 무료) 신청
   notifyLaunch: boolean;
 }
 export interface Survey extends SurveyAnswers {
