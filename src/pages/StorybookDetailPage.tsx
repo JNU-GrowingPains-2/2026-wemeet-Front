@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AudioLines, BookOpen, Check, CopyPlus, PenLine, RotateCcw, Trash2 } from "lucide-react";
+import { AudioLines, BookOpen, CopyPlus, PenLine, RotateCcw, Trash2 } from "lucide-react";
 import { USE_MOCK, errorMessage, isApiError, api } from "../api";
 import { useCurrentChild } from "../auth/authContext";
 import Button from "../components/common/Button";
@@ -25,65 +25,90 @@ import { VOICES } from "../constants/storybook";
 import { brandArt } from "../assets/art";
 import type { Storybook, StoryReaction } from "../types";
 import { formatPeriod, todayString } from "../utils/date";
-import { possessive } from "../utils/korean";
+import { nameForms, possessive } from "../utils/korean";
 import type { StorybookDraft } from "./StorybookNewPage";
 import TrialSurvey from "../components/Trial/TrialSurvey";
 import { TRIAL_MODE } from "../constants/trial";
 
-const STEPS = [
-  { key: "queued", label: "기록 읽기", detail: "고른 기간의 사진과 글을 살펴봐요" },
-  { key: "processing", label: "이야기 짓고 그리기", detail: "메시지를 중심으로 장면을 엮고 삽화를 그려요" },
-  { key: "completed", label: "책으로 묶기", detail: "표지와 마지막 장까지 정성껏 묶어요" },
-];
+// 동화를 만드는 1~2분 동안 보여 주는 화면. 서아·도윤이 그림을 그리고, 하는 말이 몇 초마다 바뀐다.
+// 진행 막대는 만든 뒤 지난 시간을 보통 걸리는 시간에 견준 어림이라 끝나기 전에는 95%를 넘기지 않는다.
+const STORY_MESSAGE_MS = 3500;
+const STORY_EXPECTED_SECONDS = 90;
 
-function InProgressView({ book }: { book: Storybook }) {
-  const current = book.status === "queued" ? 0 : 1;
+function storyMessages(name: string) {
+  const forms = nameForms(name);
+  return [
+    `서아랑 도윤이가 ${forms.call} 이야기를 읽어요`,
+    "어떤 장면부터 그릴지 둘이 머리를 맞대요",
+    `${forms.가} 나오는 장면에 색을 칠해요`,
+    "물감이 마르길 호호 불며 기다려요",
+    "한 장씩 모아 예쁘게 묶고 있어요",
+    "조금만 더! 마지막 장을 그려요",
+  ];
+}
+
+function InProgressView({ book, childName }: { book: Storybook; childName: string }) {
+  const lines = storyMessages(childName);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const startedAt = Date.parse(book.createdAt);
+  const elapsed = Number.isNaN(startedAt) ? 0 : Math.max(0, (now - startedAt) / 1000);
+  const percent = Math.round(Math.min(95, 4 + (elapsed / STORY_EXPECTED_SECONDS) * 91));
+  const left = STORY_EXPECTED_SECONDS - elapsed;
+  const message = lines[Math.floor(elapsed / (STORY_MESSAGE_MS / 1000)) % lines.length];
+  const timeText = left > 50 ? "약 1분 남았어요" : left > 15 ? "1분도 안 남았어요" : "거의 다 됐어요!";
+
   return (
-    <div
+    <section
       role="status"
       aria-live="polite"
-      className="mx-auto grid max-w-4xl items-center gap-8 overflow-hidden rounded-xl bg-white p-6 ring-1 ring-hairline sm:p-10 md:grid-cols-[1fr_1.1fr]"
+      className="mx-auto max-w-2xl overflow-hidden rounded-3xl bg-white ring-1 ring-hairline"
     >
-      <div className="relative">
-        <div className="absolute inset-6 rounded-full bg-sand-light" aria-hidden />
-        <img src={brandArt.makingBook} alt="" className="relative mx-auto w-full max-w-xs mix-blend-multiply soft-edges" />
+      <div className="relative flex justify-center px-6 pt-5">
+        <img
+          src={brandArt.makingBook}
+          alt="서아와 도윤이 그림을 그리는 모습"
+          className="drawing-bob soft-edges h-56 w-auto mix-blend-multiply sm:h-64"
+        />
+        <span className="sparkle" style={{ left: "14%", top: "16%", animationDelay: "0s" }} aria-hidden>
+          ✦
+        </span>
+        <span className="sparkle" style={{ right: "16%", top: "10%", animationDelay: "0.8s" }} aria-hidden>
+          ✦
+        </span>
+        <span className="sparkle small" style={{ right: "26%", top: "52%", animationDelay: "1.5s" }} aria-hidden>
+          ✦
+        </span>
+        <span className="sparkle small" style={{ left: "24%", top: "58%", animationDelay: "2.2s" }} aria-hidden>
+          ✦
+        </span>
       </div>
-      <div>
-        <p className="text-sm font-semibold text-sand-ink">그림동화를 만들고 있어요</p>
-        <h2 className="mt-1 font-book text-2xl font-bold leading-snug text-brown">
-          조금만 기다려 주세요.
-          <br />곧 한 권의 책이 돼요.
-        </h2>
-        <ol className="mt-6 space-y-4" aria-label="진행 단계">
-          {STEPS.map((step, i) => {
-            const done = i < current;
-            const active = i === current;
-            return (
-              <li key={step.key} className="flex gap-3" aria-current={active ? "step" : undefined}>
-                <span
-                  className={[
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                    done ? "bg-forest text-white" : active ? "bg-sand text-brown" : "bg-hairline/70 text-brown/40",
-                  ].join(" ")}
-                >
-                  {done ? <Check size={16} /> : i + 1}
-                </span>
-                <div>
-                  <p className={`text-[15px] font-semibold ${active || done ? "text-brown" : "text-brown/40"}`}>
-                    {step.label}
-                    {active && <span className="ml-2 inline-block h-2 w-2 animate-pulse rounded-full bg-sand align-middle" />}
-                  </p>
-                  <p className="text-sm text-brown/50">{step.detail}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        <p className="mt-6 rounded-lg bg-canvas px-4 py-3 text-sm leading-relaxed text-brown/60">
-          보통 몇 분 정도 걸려요. 이 화면을 닫아도 계속 만들어지고, 완성되면 서재에서 바로 볼 수 있어요.
+      <div className="px-6 pb-6 pt-4 text-center">
+        <p key={message} className="animate-fade-up break-keep text-[17px] font-bold leading-snug text-brown">
+          <span className="drawing-brush mr-1" aria-hidden>
+            🖌
+          </span>
+          {message}
+        </p>
+        <div className="mx-auto mt-4 h-2.5 max-w-sm overflow-hidden rounded-full bg-sand-light" aria-hidden>
+          <div
+            className="h-full rounded-full bg-sand transition-[width] duration-1000 ease-out"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+        <p className="mt-2 text-xs font-semibold text-brown/50">{timeText}</p>
+        <p className="mt-5 text-sm leading-relaxed text-brown/60">
+          보통 1분 30초쯤 걸려요.
+          <br />
+          {TRIAL_MODE
+            ? "다 되면 이 화면에서 바로 펼쳐져요."
+            : "이 화면을 닫아도 계속 만들어지고, 완성되면 서재에서 볼 수 있어요."}
         </p>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -346,7 +371,7 @@ export default function StorybookDetailPage() {
           </h1>
         </div>
 
-        {(b.status === "queued" || b.status === "processing") && <InProgressView book={b} />}
+        {(b.status === "queued" || b.status === "processing") && <InProgressView book={b} childName={child.name} />}
 
         {b.status === "failed" && (
           <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-xl bg-white p-8 text-center ring-1 ring-hairline">
