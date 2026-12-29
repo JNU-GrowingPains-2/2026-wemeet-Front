@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Camera, Check, Clock, ImageOff, ImagePlus, LoaderCircle, RotateCcw, Sparkles, TriangleAlert, Upload } from "lucide-react";
+import { Camera, Check, Clock, ImageOff, ImagePlus, RotateCcw, Sparkles, TriangleAlert, Upload } from "lucide-react";
 import { PHOTO_LIMITS, errorMessage } from "../../api";
 import { useSelectCharacter } from "../../hooks/useAccount";
 import { useCoarsePointer, useFileDrop } from "../../hooks/useFileDrop";
@@ -7,6 +7,7 @@ import type { StyleCharacters, StyleStep } from "../../hooks/useStyleCharacters"
 import type { Child, StyleCharacterMode } from "../../types";
 import Button from "../common/Button";
 import { STYLE_MODES, STYLE_MODE_NAME, isCharacterDrawing } from "./characterModes";
+import DrawingWait from "./DrawingWait";
 
 interface Props {
   child: Child;
@@ -235,6 +236,8 @@ function MakingStep({
   const doneCount = STYLE_MODES.filter((mode) => steps[mode].status === "done").length;
   const nothingSent = STYLE_MODES.every((mode) => steps[mode].status === "waiting");
   const otherDrawing = nothingSent && isCharacterDrawing(child);
+  const started = STYLE_MODES.map((mode) => steps[mode].startedAt).filter((t): t is number => t !== null);
+  const startedAt = started.length ? Math.min(...started) : null;
 
   const statusText = (step: StyleStep) => {
     switch (step.status) {
@@ -253,13 +256,13 @@ function MakingStep({
 
   return (
     <div>
-      <div role="status" className="mx-auto mb-6 flex max-w-2xl items-start gap-3 rounded-2xl bg-sand-light px-4 py-3.5 text-sm leading-relaxed text-brown">
-        <Clock size={18} className="mt-0.5 shrink-0 text-sand-ink" aria-hidden />
-        <p>
-          <span className="font-bold">처음에는 1~3분 걸릴 수 있어요.</span> AI 서버를 깨우는 데 시간이 들어요. 세 캐릭터를 함께 그리니
-          이 화면을 닫지 말고 기다려 주세요. <span className="font-semibold">({doneCount}/3 완성)</span>
-        </p>
-      </div>
+      <DrawingWait
+        childName={child.name}
+        startedAt={startedAt}
+        now={now}
+        done={doneCount}
+        total={STYLE_MODES.length}
+      />
 
       <CardRow>
         {STYLE_MODES.map((mode) => {
@@ -276,7 +279,10 @@ function MakingStep({
                   <>
                     {preview && <img src={preview} alt="" className="absolute inset-0 h-full w-full object-cover opacity-15 blur-[2px] grayscale" />}
                     {busy ? (
-                      <LoaderCircle size={40} className="relative animate-spin text-sand-ink" aria-hidden />
+                      <span className="relative flex flex-col items-center gap-2 text-sand-ink" aria-hidden>
+                        <span className="drawing-brush text-4xl">🖌️</span>
+                        <span className="text-xs font-bold">그리는 중</span>
+                      </span>
                     ) : (
                       <Clock size={32} className="relative text-brown/30" aria-hidden />
                     )}

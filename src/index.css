@@ -253,6 +253,58 @@ body {
   animation: bob 3.6s ease-in-out infinite;
 }
 
+/* 캐릭터를 그리는 동안: 서아·도윤이 살랑살랑, 반짝이가 깜빡 */
+@keyframes drawing-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-0.6deg);
+  }
+}
+.drawing-bob {
+  animation: drawing-bob 2.8s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(20deg);
+  }
+}
+.sparkle {
+  position: absolute;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--color-sand);
+  animation: twinkle 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.drawing-brush {
+  display: inline-block;
+  animation: brush 1.6s ease-in-out infinite;
+}
+.sparkle.small {
+  font-size: 16px;
+  color: var(--color-sand-strong);
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawing-bob,
+  .drawing-brush,
+  .sparkle {
+    animation: none;
+  }
+  .sparkle {
+    opacity: 0.7;
+  }
+}
+
 @keyframes fade-up {
   from {
     transform: translateY(10px);

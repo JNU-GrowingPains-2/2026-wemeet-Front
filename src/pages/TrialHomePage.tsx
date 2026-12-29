@@ -6,11 +6,10 @@ import { useCurrentChild } from "../auth/authContext";
 import { characterArt } from "../assets/art";
 import Button from "../components/common/Button";
 import LessonCardDeck from "../components/Storybook/LessonCardDeck";
-import { LESSON_JOINER, STORY_MODES } from "../constants/storybook";
+import { LESSON_JOINER } from "../constants/storybook";
 import { LOCKED_FEATURES, TRIAL_BOOKS_PER_CHILD, TRIAL_TEXT_MAX, TRIAL_TEXT_MIN } from "../constants/trial";
 import { useSaveDiary } from "../hooks/useDiaries";
 import { useCreateStorybook, useStorybooks } from "../hooks/useStorybooks";
-import type { StoryMode } from "../types";
 import { todayString } from "../utils/date";
 import { nameForms } from "../utils/korean";
 
@@ -30,7 +29,6 @@ export default function TrialHomePage() {
   const createBook = useCreateStorybook(child.id);
   const [text, setText] = useState("");
   const [lessons, setLessons] = useState<string[]>([]);
-  const [storyMode, setStoryMode] = useState<StoryMode | null>(null);
   const [submitted, setSubmitted] = useState(false);
   // 캐릭터 화면 아래쪽에서 넘어오면 스크롤이 남아 있어서, 들어올 때 맨 위에서 시작한다.
   useEffect(() => {
@@ -62,7 +60,8 @@ export default function TrialHomePage() {
         periodEnd: today,
         parentMessage: "",
         lessonTag: lessons.join(LESSON_JOINER) || null,
-        storyMode,
+        // 체험판은 이야기 방식을 묻지 않고 서버가 기록에 맞춰 고른다.
+        storyMode: null,
       });
       navigate(`/storybooks/${book.id}`);
     } catch {
@@ -172,26 +171,6 @@ export default function TrialHomePage() {
             <LessonCardDeck value={lessons} onChange={setLessons} />
           </section>
 
-          <section>
-            <h2 className="mb-3 text-lg font-bold text-brown">3. 어떤 이야기로 만들까요?</h2>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {STORY_MODES.map(({ mode, label, hint }) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={storyMode === mode}
-                  onClick={() => setStoryMode(mode)}
-                  className={[
-                    "rounded-2xl border p-4 text-left transition-colors",
-                    storyMode === mode ? "border-sand bg-sand-light" : "border-hairline bg-white hover:bg-sand-light/50",
-                  ].join(" ")}
-                >
-                  <span className="block font-semibold text-brown">{label}</span>
-                  <span className="text-sm text-brown/60">{hint}</span>
-                </button>
-              ))}
-            </div>
-          </section>
 
           {error && (
             <p className="rounded-xl bg-error-light px-4 py-3 text-sm text-error" role="alert">

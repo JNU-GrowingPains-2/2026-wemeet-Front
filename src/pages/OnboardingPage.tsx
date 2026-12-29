@@ -61,6 +61,11 @@ export default function OnboardingPage() {
     e.preventDefault();
     setSubmitted(true);
     if (nameError || birthError || genderError) return;
+    // 체험판은 성격·좋아하는 것 단계를 건너뛰고 바로 사진 캐릭터로 간다.
+    if (TRIAL_MODE) {
+      finish(false);
+      return;
+    }
     go(2);
   };
 
@@ -136,7 +141,7 @@ export default function OnboardingPage() {
       description="이름과 생일을 먼저 알려 주세요. 나중에 설정에서 언제든 바꿀 수 있어요."
       illustration={brandArt.welcome}
     >
-      {stepper}
+      {!TRIAL_MODE && stepper}
       <form onSubmit={goNext} noValidate className="flex flex-col gap-5">
         <TextField
           label="아이 이름"
@@ -164,8 +169,13 @@ export default function OnboardingPage() {
           hint="나이에 맞는 모습과 문장으로 동화를 만들어요."
           error={submitted ? birthError : undefined}
         />
-        <Button type="submit" size="lg" className="mt-1 w-full">
-          다음
+        {TRIAL_MODE && createChild.isError && (
+          <p role="alert" className="rounded-xl bg-error-light px-4 py-3 text-sm text-brown">
+            {errorMessage(createChild.error)}
+          </p>
+        )}
+        <Button type="submit" size="lg" className="mt-1 w-full" loading={TRIAL_MODE && createChild.isPending}>
+          {TRIAL_MODE ? "다음: 사진으로 캐릭터 만들기" : "다음"}
         </Button>
       </form>
     </AuthLayout>
