@@ -41,8 +41,8 @@ export const SURVEY_FEATURES: { value: SurveyFeature; label: string }[] = [
 
 // 설문의 '끌리는 방식' 가격. 아직 정하지 않은 것은 null 로 두고 "가격 미정"으로 보인다.
 export const PLAN_PRICES = {
-  perBook: "권당 2,900원",
-  subscription: "월 9,900원",
+  perBook: "권당 1,900원",
+  subscription: "월 5,900원",
   subscriptionBooks: 4,
   print: null as string | null,
 };
