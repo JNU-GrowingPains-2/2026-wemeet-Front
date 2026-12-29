@@ -2,7 +2,7 @@
 export const PRIVACY_POLICY = {
   serviceName: "하루동화",
   operator: "성장통",
-  officerName: "성장통 개인정보 담당자",
+  officerName: "박종희",
   contactEmail: "whdgml9404@gmail.com",
   effectiveDate: "2026년 12월 24일",
 } as const;
