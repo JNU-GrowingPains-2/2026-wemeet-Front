@@ -16,7 +16,7 @@ const FULL_NAV = [
 // 체험판: 동화 만들기만 열고, 정식 버전 기능은 자물쇠를 달아 미리보기로 보낸다.
 const TRIAL_NAV = [
   { to: "/", label: "동화 만들기", icon: BookPlus, end: true, locked: false },
-  { to: "/diary/today", label: "하루 기록", icon: PenLine, end: false, locked: true },
+  { to: "/diary/today", label: "기록", icon: PenLine, end: false, locked: true },
   { to: "/storybooks", label: "동화 서재", icon: BookHeart, end: true, locked: true },
   { to: "/characters/new", label: "닮은 캐릭터", icon: Sparkles, end: true, locked: false },
 ];

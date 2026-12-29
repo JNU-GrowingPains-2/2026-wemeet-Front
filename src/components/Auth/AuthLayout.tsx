@@ -21,11 +21,11 @@ export default function AuthLayout({ title, description, illustration = brandArt
         </div>
         <div>
           <p className="font-display text-2xl leading-snug text-brown">
-            우리 아이의 하루가,
+            하루하루 쌓여,
             <br />
-            한 권의 동화로.
+            아이가 주인공인 하나뿐인 동화로.
           </p>
-          <p className="mt-2 text-sm text-brown/60">사진 한 장과 짧은 글이 아이가 주인공인 그림책이 돼요.</p>
+          <p className="mt-2 text-sm text-brown/60">아이를 닮은 주인공이, 아이에게 있었던 일로 그림책 속을 걸어요.</p>
         </div>
       </aside>
 

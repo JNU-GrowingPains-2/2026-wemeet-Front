@@ -454,11 +454,11 @@ export default function StorybookDetailPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
       <Link
-        to="/storybooks"
+        to={TRIAL_MODE ? "/" : "/storybooks"}
         className="-ml-2 mb-4 inline-flex min-h-10 items-center gap-1 rounded-xl px-2 text-sm font-medium text-brown/55 hover:bg-sand-light hover:text-brown"
       >
         <BookOpen size={16} aria-hidden />
-        서재로
+        {TRIAL_MODE ? "체험판 처음으로" : "서재로"}
       </Link>
       {content}
       <ConfirmDialog

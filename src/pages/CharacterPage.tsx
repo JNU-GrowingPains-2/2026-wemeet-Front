@@ -26,7 +26,7 @@ export default function CharacterPage() {
         child={child}
         styles={styles}
         onPicked={goHome}
-        pickLabel={`이 캐릭터로 ${forms.의} 하루 시작하기`}
+        pickLabel={TRIAL_MODE ? `이 캐릭터로 ${forms.의} 동화 만들러 가기` : `이 캐릭터로 ${forms.의} 기록 시작하기`}
       />
       {TRIAL_MODE && (
         <div className="mx-auto max-w-3xl px-5 pb-16 sm:px-8">
