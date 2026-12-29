@@ -126,9 +126,9 @@ function PhotoStep({
         ].join(" ")}
       >
         {preview ? (
-          <div className="flex flex-col items-center gap-4 rounded-3xl bg-white p-5 ring-1 ring-hairline sm:flex-row">
-            <img src={preview} alt="고른 아이 사진" className="h-40 w-40 shrink-0 rounded-2xl object-cover sm:h-32 sm:w-32" />
-            <div className="min-w-0 text-center sm:text-left">
+          <div className="flex flex-row items-center gap-4 rounded-3xl bg-white p-4 ring-1 ring-hairline sm:p-5">
+            <img src={preview} alt="고른 아이 사진" className="h-28 w-24 shrink-0 rounded-2xl object-cover sm:h-32 sm:w-32" />
+            <div className="min-w-0 text-left">
               <p className="truncate text-sm font-semibold text-brown">{file?.name}</p>
               <p className="mt-1 text-xs text-brown/55">{coarse ? "다른 사진으로 바꿀 수 있어요." : "다른 사진을 끌어다 놓아도 바뀌어요."}</p>
               <Button variant="secondary" size="sm" className="mt-3" onClick={() => album.current?.click()}>
@@ -163,11 +163,10 @@ function PhotoStep({
         )}
       </div>
       <p className="mt-3 text-sm leading-relaxed text-brown/60">
-        아이 혼자, <span className="font-semibold text-brown/80">얼굴이 정면으로 크게</span> 나온 사진이 좋아요. 얼굴이 없거나 작거나
-        흐리거나 여러 명이 나온 사진은 그릴 수 없어요.
+        아이 혼자, <span className="font-semibold text-brown/80">얼굴이 정면으로 크게</span> 나온 사진이 좋아요.
       </p>
 
-      <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl bg-canvas p-4 text-[13px] leading-relaxed text-brown/70 ring-1 ring-hairline/70">
+      <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl bg-canvas p-4 text-[13px] leading-relaxed text-brown/70 ring-1 ring-hairline/70">
         <input
           type="checkbox"
           checked={consent}
@@ -175,8 +174,8 @@ function PhotoStep({
           className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brown)]"
         />
         <span>
-          <span className="font-semibold text-brown">[필수] 캐릭터를 그리는 데 아이 사진을 쓰는 것에 동의해요.</span> 사진은 하루동화의
-          캐릭터 AI 모델에서만 처리되고, 외부 AI 서비스로는 보내지 않아요. 학습에 쓰지 않으며, 캐릭터를 그린 직후 바로 삭제돼요.{" "}
+          <span className="font-semibold text-brown">[필수] 캐릭터를 그리는 데 아이 사진을 쓰는 것에 동의해요.</span> 사진은 자체 AI 로만
+          그리고, 그린 직후 바로 지워요.{" "}
           <a href="/privacy#overseas" target="_blank" rel="noreferrer" className="font-semibold text-ocean-deep underline underline-offset-2">
             자세히 보기
           </a>
@@ -331,8 +330,9 @@ function PickStep({
   bottomNav: boolean;
 }) {
   const selectCharacter = useSelectCharacter(child.id);
-  const [picked, setPicked] = useState<StyleCharacterMode | null>(null);
   const made = STYLE_MODES.filter((mode) => steps[mode].status === "done" && steps[mode].characterId);
+  // 휴대폰에서는 위에 크게 하나를 보여 주므로, 처음부터 첫 완성본을 골라 둔다.
+  const [picked, setPicked] = useState<StyleCharacterMode | null>(made[0] ?? null);
   const failures = STYLE_MODES.filter((mode) => steps[mode].status === "failed");
   const pickedId = picked ? steps[picked].characterId : null;
 
@@ -373,8 +373,55 @@ function PickStep({
     );
   }
 
+  const shown = picked ?? made[0];
   return (
     <div>
+      {/* 휴대폰: 고른 캐릭터를 위에 크게, 세 후보는 아래 한 줄에 모두 보여 준다 */}
+      <div className="sm:hidden">
+        <div className="relative mx-auto aspect-[5/6] w-[72%] overflow-hidden rounded-3xl bg-paper shadow-card ring-1 ring-hairline">
+          {shown && steps[shown].imageUrl && (
+            <img key={shown} src={steps[shown].imageUrl!} alt={`${STYLE_MODE_NAME[shown]} 크게 보기`} className="animate-pop-in h-full w-full object-contain" />
+          )}
+          {shown && (
+            <span className="absolute left-3 top-3 rounded-full bg-brown px-3 py-1 text-xs font-bold text-white">{STYLE_MODE_NAME[shown]}</span>
+          )}
+        </div>
+        <div role="radiogroup" aria-label="세 가지 캐릭터 중 고르기" className="mt-4 grid grid-cols-3 gap-2.5">
+          {STYLE_MODES.map((mode) => {
+            const step = steps[mode];
+            if (step.status !== "done" || !step.imageUrl) {
+              return (
+                <button key={mode} type="button" onClick={() => onRetry(mode)} className="flex flex-col overflow-hidden rounded-2xl bg-white text-center ring-1 ring-hairline">
+                  <span className="flex aspect-[3/4] flex-col items-center justify-center gap-1.5 bg-paper px-2">
+                    <TriangleAlert size={22} className="text-error" aria-hidden />
+                    <span className="text-[11px] font-semibold text-brown/70">다시 시도</span>
+                  </span>
+                  <span className="py-1.5 text-xs font-bold text-brown">{STYLE_MODE_NAME[mode]}</span>
+                </button>
+              );
+            }
+            const active = picked === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setPicked(mode)}
+                className={["flex flex-col overflow-hidden rounded-2xl bg-white transition-all", active ? "ring-[3px] ring-sand" : "ring-1 ring-hairline"].join(" ")}
+              >
+                <img src={step.imageUrl} alt={STYLE_MODE_NAME[mode]} className="aspect-[3/4] w-full bg-paper object-contain" />
+                <span className={`flex items-center justify-center gap-1 py-1.5 text-xs font-bold ${active ? "text-sand-ink" : "text-brown"}`}>
+                  {active && <Check size={13} aria-hidden />}
+                  {STYLE_MODE_NAME[mode]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="hidden sm:block">
       <CardRow label="세 가지 캐릭터 중 고르기">
         {STYLE_MODES.map((mode) => {
           const step = steps[mode];
@@ -421,7 +468,7 @@ function PickStep({
           );
         })}
       </CardRow>
-      <p className="mt-2 text-center text-xs text-brown/45 sm:hidden">옆으로 넘겨서 세 캐릭터를 모두 볼 수 있어요</p>
+      </div>
 
       {failures.length > 0 && (
         <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-relaxed text-brown/60">

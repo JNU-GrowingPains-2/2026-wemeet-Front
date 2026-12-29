@@ -38,8 +38,9 @@ export default function CharacterCreatePage() {
       />
       {TRIAL_MODE && (
         <div className="mx-auto max-w-3xl px-5 pb-16 sm:px-8">
-          <h2 className="mb-3 text-sm font-semibold text-forest">아이 사진은 이렇게 지켜요</h2>
-          <PhotoPromise />
+          <div className="mx-auto max-w-xl">
+            <PhotoPromise compact />
+          </div>
         </div>
       )}
     </div>

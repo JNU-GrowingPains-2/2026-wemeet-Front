@@ -30,8 +30,9 @@ export default function CharacterPage() {
       />
       {TRIAL_MODE && (
         <div className="mx-auto max-w-3xl px-5 pb-16 sm:px-8">
-          <h2 className="mb-3 text-sm font-semibold text-forest">아이 사진은 이렇게 지켜요</h2>
-          <PhotoPromise />
+          <div className="mx-auto max-w-xl">
+            <PhotoPromise compact />
+          </div>
           <p className="mt-8 text-center text-sm text-brown/60">
             사진이 지금 없나요?{" "}
             <button type="button" onClick={goHome} className="min-h-11 font-semibold text-sand-ink underline underline-offset-4">

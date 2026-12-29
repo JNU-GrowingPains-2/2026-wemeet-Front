@@ -22,8 +22,21 @@ const PHOTO_PROMISES = [
 ] as const;
 
 export default function PhotoPromise({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    // 캐릭터 화면: 버튼 아래 한 상자로 짧게
+    return (
+      <div className="rounded-2xl bg-forest-light/50 px-4 py-3.5 ring-1 ring-forest/15">
+        <p className="text-sm font-bold text-forest">🔒 아이 사진은 이렇게 지켜요</p>
+        <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-brown/80">
+          <li>✓ 외부 AI 회사로 보내지 않고 <b>자체 AI</b>로만 그려요</li>
+          <li>✓ 그리고 나면 <b>바로 지워요</b></li>
+          <li>✓ 아이 사진으로 <b>AI를 학습시키지 않아요</b></li>
+        </ul>
+      </div>
+    );
+  }
   return (
-    <ul className={compact ? "grid gap-3" : "grid gap-4 md:grid-cols-3"}>
+    <ul className="grid gap-4 md:grid-cols-3">
       {PHOTO_PROMISES.map(({ icon: Icon, title, body }) => (
         <li key={title} className="flex gap-3 rounded-2xl border border-forest/15 bg-forest-light/40 p-4">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-forest">
