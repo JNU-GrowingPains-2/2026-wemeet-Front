@@ -85,7 +85,7 @@ export default function TrialHomePage() {
               그림동화가 돼요
             </h1>
             <p className="mt-3 text-[15px] leading-relaxed text-brown/70">
-              아이에게 있었던 일 하나만 적어 주세요. {forms.가} 주인공인 6쪽짜리 그림동화를 그려 드려요. 다 읽고 나면 다람쥐 도토가 {forms.에게} 질문도 건네요.
+              아이에게 있었던 일 하나만 적어 주세요. {forms.가} 주인공인 6쪽짜리 그림동화를 그려 드려요. 책장마다 {forms.에게} 건넬 질문도 함께 담겨요.
             </p>
           </div>
           <img

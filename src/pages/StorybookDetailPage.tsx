@@ -238,7 +238,8 @@ export default function StorybookDetailPage() {
     ((book.dotoLines ?? []).length === 0 || book.pages.some((p) => p.question && !p.questionAudioUrl));
   const askedDotoVoice = useRef<string | null>(null);
   useEffect(() => {
-    if (!needsDotoVoice || !book || askedDotoVoice.current === book.id) return;
+    // 체험판은 도토 목소리를 만들지 않는다(서버도 막는다).
+    if (TRIAL_MODE || !needsDotoVoice || !book || askedDotoVoice.current === book.id) return;
     askedDotoVoice.current = book.id;
     makeDotoVoice();
   }, [needsDotoVoice, book, makeDotoVoice]);
@@ -380,14 +381,15 @@ export default function StorybookDetailPage() {
                 voiceLabel: VOICES.find((v) => v.id === b.narrationVoice)?.label ?? null,
                 dotoLines: b.dotoLines,
               }}
-              guide
+              guide={!TRIAL_MODE}
+              readAloud={!TRIAL_MODE}
               onSaveAnswer={handleSaveAnswer}
-              onTranscribe={handleTranscribe}
-              onDotoReply={makeDotoReply}
+              onTranscribe={TRIAL_MODE ? undefined : handleTranscribe}
+              onDotoReply={TRIAL_MODE ? undefined : makeDotoReply}
               onFinish={handleFinish}
             />
             <p className="mx-auto -mt-2 max-w-5xl text-center text-xs text-brown/45">
-              이 동화의 글과 그림, 읽어 주기와 도토의 목소리는 AI로 만들었어요.
+              {TRIAL_MODE ? "이 동화의 글과 그림은 AI로 만들었어요." : "이 동화의 글과 그림, 읽어 주기와 도토의 목소리는 AI로 만들었어요."}
             </p>
             {TRIAL_MODE ? (
               <div className="mx-auto w-full max-w-2xl">

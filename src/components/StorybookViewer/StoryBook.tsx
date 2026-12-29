@@ -41,6 +41,8 @@ interface StoryBookProps {
   compact?: boolean;
   // 길잡이 도토를 함께 띄운다. 동화를 읽는 화면에서만 켠다.
   guide?: boolean;
+  // 소리 내어 읽어주기 버튼. 체험판은 끈다.
+  readAloud?: boolean;
 }
 
 const DOTO_PREF_KEY = "harudonghwa:doto";
@@ -315,7 +317,7 @@ function useBookSize(wrapper: React.RefObject<HTMLDivElement | null>, fullscreen
   return size;
 }
 
-export default function StoryBook({ book, maxHeight, compact = false, guide = false, onSaveAnswer, onTranscribe, onDotoReply, onFinish }: StoryBookProps) {
+export default function StoryBook({ book, maxHeight, compact = false, guide = false, readAloud = true, onSaveAnswer, onTranscribe, onDotoReply, onFinish }: StoryBookProps) {
   const wrapper = useRef<HTMLDivElement>(null);
   const flipper = useRef<PageFlipperHandle>(null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -436,7 +438,7 @@ export default function StoryBook({ book, maxHeight, compact = false, guide = fa
 
   // ---------- 읽어주기 ----------
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
-  const canRead = canSpeak || hasAudio;
+  const canRead = readAloud && (canSpeak || hasAudio);
   useEffect(() => {
     if (!reading || !canRead) return;
     if (flipped >= total) return;

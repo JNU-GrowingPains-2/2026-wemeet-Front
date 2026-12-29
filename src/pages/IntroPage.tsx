@@ -408,7 +408,15 @@ export default function IntroPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="text-center lg:text-left">
             <img src={dotoImage("hello")} alt="책갈피 다람쥐 도토" className="mx-auto h-48 w-auto drop-shadow-sm lg:mx-0" />
-            <p className="mt-6 text-sm font-semibold text-sand-ink">길잡이 도토</p>
+            <p className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-sand-ink lg:justify-start">
+              길잡이 도토
+              {TRIAL_MODE && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-sand-light px-2.5 py-0.5 text-xs">
+                  <Lock size={11} aria-hidden />
+                  정식 버전에서 열려요
+                </span>
+              )}
+            </p>
             <h2 className="mt-2 font-book text-3xl font-bold leading-snug text-brown sm:text-4xl">
               책장 사이에 사는
               <br />
@@ -551,7 +559,7 @@ const TRIAL_FAQS = TRIAL_MODE
   ? [
       {
         q: "체험판에서는 무엇을 해 볼 수 있나요?",
-        a: `아이 사진 한 장으로 닮은 캐릭터를 세 가지 그림체로 만들어 보고, 아이에게 있었던 일 하나로 그 캐릭터가 주인공인 6장면 그림동화를 만들어 드려요. 사진 없이 기본 캐릭터로 만들 수도 있어요. 도토와 함께 읽고 소리 내어 읽어 주기도 들어 볼 수 있어요. ${TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드려요." : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있어요.`}`,
+        a: `아이 사진 한 장으로 닮은 캐릭터를 세 가지 그림체로 만들어 보고, 아이에게 있었던 일 하나로 그 캐릭터가 주인공인 6장면 그림동화를 만들어 드려요. 사진 없이 기본 캐릭터로 만들 수도 있어요. 길잡이 도토와 소리 내어 읽어 주기는 정식 버전에서 만나요. ${TRIAL_BOOKS_PER_CHILD === 1 ? "아이 한 명당 한 권을 무료로 만들어 드려요." : `아이 한 명당 ${TRIAL_BOOKS_PER_CHILD}권까지 만들 수 있어요.`}`,
       },
       {
         q: "정식 버전은 언제 나오나요?",
